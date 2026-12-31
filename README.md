@@ -15,7 +15,18 @@ Each design presents Peace’s clinical training, degree, laboratory skills and 
 
 ## How to choose
 
-Use the bottom grid to switch designs. On a phone, swipe across the cover or tap **All designs**. Choose a heart to save a favourite, or open the sliders to adjust the colour and typeface. Preferences are stored locally in the browser. **Share my choice** prepares an editable note. Each design can be downloaded individually.
+Use the bottom grid to switch designs. On a phone, swipe across the cover or tap **All designs**. Use the heart to save a favourite and the sun or moon to switch between light and dark.
+
+Choose **Personalise** to preview changes immediately.
+
+- **Colours** includes light, dark and automatic appearance, nine coordinated palettes and a custom colour picker. Very light or dark custom accents are adjusted for readability.
+- **Fonts** offers eight heading fonts, four body fonts and three reading sizes.
+- **Details** controls button shape, spacing and motion. **Apply to all six** copies the current settings while keeping each layout.
+- **Surprise me** combines a new palette and font pairing. **Undo** takes back the latest change. **Reset** restores the original design.
+
+**Share look** creates a public link for the selected design and its settings. The optional message also lists other favourites. Changes are stored in the current browser. Opening a shared look previews it without replacing local preferences. The automatic appearance option follows the receiving device.
+
+Open the grid and select **Download** to save the current design without the switcher or personalisation controls. The PDF CV stays available in that copy.
 
 ## Project files
 

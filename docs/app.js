@@ -62,21 +62,162 @@ function flower(){
 }
 const photo=(i,style='')=>`<img class="${style}" draggable="false" src="${media[i]}" alt="">`;
 const linkCV=(label='Download CV')=>`<a aria-label="${label}" class="btn download" href="${cv}" download="Peace-Odufuwa-CV.pdf">${icon('download',18)}<span>${label}</span></a>`;
-const btn=(id,label,key,cls='')=>`<a href="#${slug()}/${id}" data-section="${id}" class="btn ${cls}">${key?icon(key,19):''}${label}</a>`;
+const btn=(id,label,key,cls='')=>`<a href="${linkTo(id)}" data-section="${id}" class="btn ${cls}">${key?icon(key,19):''}${label}</a>`;
 function tool(act,key,label,cls='',s=21){return `<button class="tool ${cls}" aria-label="${label}" title="${label}" data-act="${act}">${icon(key,s)}</button>`}
 const n2=n=>String(n+1).padStart(2,'0');
 const slug=()=>variants[v].name.toLowerCase();
-let v=fixedView?.index??0,compact=false, preferences={favourites:[],theme:{},still:false},popTimer,returnFocus;
-try{let saved=JSON.parse(localStorage.getItem('po-designs-1'));if(saved?.favourites && saved.theme)preferences=saved}catch{}
-if(fixedView){preferences={favourites:[],theme:{[fixedView.index]:fixedView.pref},still:fixedView.still};dock.hidden=true;document.documentElement.classList.add('standalone')}
-const pref=(i=v)=>preferences.theme[i]??{tone:0,type:0};
-function persist(){try{localStorage.setItem('po-designs-1',JSON.stringify(preferences))}catch{}}
+
+const home='https://johnbarsisa.github.io/peace-odufuwa-portfolio/';
+const deviceDark=matchMedia('(prefers-color-scheme:dark)');
+// Surfaces, text and primary colours are paired for light and dark presentation.
+const palettes=[
+ ['Amethyst',268,['#faf9ff','#f0edfb','#201738','#6642ca'],['#120f20','#211a34','#f7f2ff','#c3abff']],
+ ['Evergreen',149,['#f6faf5','#e3efe6','#10392b','#206145'],['#0b312b','#123d35','#fff6df','#f1d38f']],
+ ['Lagoon',178,['#f2fdfd','#d8f3f2','#092d37','#046469'],['#020e14','#071d23','#f3ffff','#72fbe3']],
+ ['Crimson',357,['#ffffff','#f5f5f4','#161619','#c82521'],['#180e12','#2c1a21','#fff4ee','#ff8681']],
+ ['Terracotta',23,['#fff5e8','#fae6d4','#452618','#a33f1a'],['#23140e','#3b251a','#ffefe0','#ffaf80']],
+ ['Cobalt',229,['#f7faff','#e5efff','#142761','#1f42b5'],['#09142b','#12264b','#edf4ff','#95bcff']],
+ ['Rose',326,['#fff5fa','#fae4f1','#42182f','#9e2d67'],['#21101d','#371b30','#fff2fa','#ff9bce']],
+ ['Amber',45,['#fffbee','#f9edce','#372715','#835100'],['#211b10','#352c19','#fff8e4','#ffce67']],
+ ['Graphite',0,['#fafafa','#eaeaea','#161616','#313131'],['#111214','#202022','#f7f7f7','#dedfe2']]
+];
+const heads=[['Cormorant','Corm,Georgia,serif'],['Lora','Lora,Georgia,serif'],['Space Grotesk','Space,Arial,sans-serif'],['Barlow Condensed','Barlow,Impact,sans-serif'],['Fraunces','Fraunces,Georgia,serif'],['DM Sans','DM,Arial,sans-serif'],['Caveat','Caveat,cursive'],['DM Mono','Mono,monospace']];
+const bodies=[heads[5],heads[2],heads[1],['System','system-ui,sans-serif']];
+const modes=['Light','Dark','Auto'], sizes=['Standard','Large','Larger'],shapes=['Original','Sharp','Soft','Pill'],spacing=['Compact','Regular','Airy'];
+const initial=i=>({palette:i,mode:[1,2].includes(i)?1:0,heading:[0,1,2,3,4,2][i],body:i===2?1:0,size:0,shape:0,gap:1,still:0,custom:''});
+const fields={palette:palettes.length,mode:3,heading:heads.length,body:bodies.length,size:3,shape:4,gap:3,still:2};
+const hexOK=c=>typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c);
+function clean(i,raw){
+ const p=initial(i);
+ for(const [key,n] of Object.entries(fields)){
+  const val=raw?.[key];
+  if(Number.isInteger(val)&&val>=0&&val<n)p[key]=val;
+ }
+ if(hexOK(raw?.custom))p.custom=raw.custom;
+ return p;
+}
+let v=fixedView?.index??0,compact=false,preferences={favourites:[],theme:{}},popTimer,returnFocus;
+let preview=null,tabIndex=0,revert=null,canSave=true;
+const keyName='po-designs-2';
+function restore(){
+ if(fixedView){dock.hidden=true;document.documentElement.classList.add('standalone');return}
+ try{
+  const recent=JSON.parse(localStorage.getItem(keyName));
+  const saved=recent||JSON.parse(localStorage.getItem('po-designs-1'));
+  if(!saved)return;
+  preferences.favourites=variants.map((_,i)=>i).filter(i=>saved.favourites?.includes(i));
+  variants.forEach((x,i)=>{
+   const old=saved.theme?.[i];
+   if(recent)preferences.theme[i]=clean(i,old);
+   else {
+    const p=initial(i);
+    if(old?.tone>0&&x.colour[old.tone])p.custom=x.colour[old.tone];
+    if(old?.type===1)p.heading=i===0?1:0;
+    if(old?.type===2)p.heading=i===2||i===5?5:2;
+    p.still=+!!saved.still;preferences.theme[i]=p;
+   }
+  });
+ }catch{canSave=false}
+}
+restore();
+const pref=(i=v)=>clean(i,fixedView?.pref??(preview?.index===i?preview.style:preferences.theme[i]));
+function persist(){
+ if(fixedView)return;
+ try{localStorage.setItem(keyName,JSON.stringify(preferences));canSave=true}catch{canSave=false}
+}
+const night=p=>p.mode===2?deviceDark.matches:p.mode===1;
+const mix=(a,b,f)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-f)+parseInt(b.slice(k,k+2),16)*f).toString(16).padStart(2,'0')).join('');
+function luminance(hex){
+ const c=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+ return .2126*c[0]+.7152*c[1]+.0722*c[2];
+}
+function ratio(c,d){const a=luminance(c)+.05,b=luminance(d)+.05;return Math.max(a,b)/Math.min(a,b)}
+function colours(p){
+ const dark=night(p), selected=palettes[p.palette];
+ if(!p.custom)return selected[dark?3:2];
+ const base=dark?'#09090e':'#ffffff',toward=dark?'#ffffff':'#060610';
+ const paper=mix(base,p.custom,dark?.085:.055),mist=mix(base,p.custom,dark?.18:.12),ink=mix(toward,p.custom,.13);
+ let accent=p.custom;
+ for(let t=1;t<=20&&Math.min(ratio(accent,mist),ratio(accent,paper))<4.6;t++)accent=mix(p.custom,toward,t*.05);
+ return [paper,mist,ink,accent];
+}
+function hue(c){
+ const [r,g,b]=[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));
+ const peak=Math.max(r,g,b),d=peak-Math.min(r,g,b);
+ return d<10?null:((peak===r?(g-b)/d:peak===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360;
+}
+function artFilter(p,i=v){
+ const isDark=night(p);
+ const target=p.custom?hue(p.custom):p.palette===8?null:palettes[p.palette][1];
+ const shift=(target??0)-palettes[i][1];
+ let filter=target===null?'grayscale(1)':`hue-rotate(${shift}deg)`;
+ if(i===1||i===4)filter=target===null?'grayscale(1)':p.palette===i&&!p.custom?'none':'saturate(.85)';
+ if(i===2&&!isDark)filter+=' invert(1) hue-rotate(180deg) saturate(1.5)';
+ if(i===5&&isDark)filter+=' invert(1) hue-rotate(180deg) brightness(1.55)';
+ if(i===0&&isDark)filter+=' brightness(.69) saturate(1.28)';
+ if(i===3&&isDark)filter+=' brightness(.85)';
+ return filter;
+}
+function styleVariant(){
+ const p=pref(),root=document.documentElement;
+ const [paper,mist,ink,accent]=colours(p);
+ const on=ratio('#ffffff',accent)>=4.5?'#ffffff':'#080914';
+ const set=(k,value)=>root.style.setProperty('--'+k,value);
+ Object.entries({paper,mist,ink,accent,on,artwork:artFilter(p),display:heads[p.heading][1],body:bodies[p.body][1],weight:p.heading===3||p.heading===2&&[2,5].includes(v)?700:400,reading:[1,1.11,1.23][p.size],density:[.72,1,1.33][p.gap]}).forEach(([k,val])=>set(k,val));
+ if(p.shape){set('r',['','0px','14px','999px'][p.shape]);set('card',['','0px','18px','32px'][p.shape])}
+ else {root.style.removeProperty('--r');root.style.removeProperty('--card')}
+ root.dataset.variant=slug();
+ root.dataset.font=p.heading===initial(v).heading?'original':[0,1,4,6].includes(p.heading)?'serif':'sans';
+ root.dataset.heading=p.heading;
+ root.dataset.body=p.body;
+ root.dataset.mode=night(p)?'dark':'light';
+ root.dataset.size=p.size;
+ root.dataset.palette=p.custom?'custom':p.palette;
+ root.classList.toggle('still-mode',!!p.still);
+ document.querySelector('meta[name=theme-color]').content=paper;
+ const modeButton=dock.querySelector('[data-act="flip"]');
+ if(modeButton){
+  const title=night(p)?'Switch to light mode':'Switch to dark mode';
+  modeButton.innerHTML=icon(night(p)?'sun':'moon',20);
+  modeButton.title=title;modeButton.setAttribute('aria-label',title);
+ }
+ const thumb=dock.querySelector('.thumb[aria-pressed=true] img');
+ if(thumb)thumb.style.filter=artFilter(p);
+ dock.querySelectorAll('.thumb').forEach((el,i)=>{
+  const local=pref(i);
+  el.style.setProperty('--mini',artFilter(local,i));
+  el.style.setProperty('--mini-paper',colours(local)[0]);
+ });
+}
+const looksLikeOriginal=(i,p)=>JSON.stringify(initial(i))===JSON.stringify(p);
+function encodeLook(p){
+ return Object.keys(fields).map(k=>p[k]).join('')+p.custom.slice(1);
+}
+function decodeLook(i,code){
+ if(!code||!/^[0-8][0-2][0-7][0-3][0-2][0-3][0-2][0-1](?:[0-9a-f]{6})?$/i.test(code))return null;
+ const p=initial(i);
+ Object.keys(fields).forEach((k,j)=>p[k]=Number(code[j]));
+ if(code.length>8)p.custom='#'+code.slice(8);
+ return p;
+}
+function linkTo(id='overview',share=false){
+ const suffix=(!fixedView&&(share||preview?.index===v))?'?style='+encodeLook(pref()):'';
+ return '#'+slug()+(id==='overview'?'':'/'+id)+suffix;
+}
+function publicLink(){return home+linkTo('overview',true)}
+deviceDark.addEventListener?.('change',()=>{
+ if(pref().mode!==2)return;
+ styleVariant();
+ if(modal.open&&modal.matches('.tuning'))paintEditor();
+});
+
+
 function notify(msg){notice.textContent=msg;notice.classList.add('on');clearTimeout(popTimer);popTimer=setTimeout(()=>notice.classList.remove('on'),2600)}
 const sections={overview:'Overview',experience:'Experience',skills:'Skills',research:'Research',about:'About'};
 function navigation(){
  const options=[['overview','about','experience','skills','research'],['overview','experience','research','skills','about'],['overview','research','skills','experience','about'],['overview','skills','experience','research','about'],['overview','about','experience','research','skills'],['overview','skills','research','experience','about']][v];
  const marks=[flower()+'Peace Odufuwa','<span class="monogram">PO</span> Clinical Journal',icon('atom',28)+'Peace Odufuwa',icon('pulse',37)+'PO',icon('sun',30)+'Peace Odufuwa',icon('book',28)+'Lab notebook'];
- return `<header><a href="#${slug()}" data-section="overview" class="wordmark" aria-label="Peace Odufuwa, home">${marks[v]}</a><nav aria-label="Main">${options.map((id)=>`<a href="#${slug()}/${id}" data-section="${id}">${sections[id]}</a>`).join('')}</nav><div class="navend">${linkCV()}<button id="burger" data-act="menu" aria-expanded="false" aria-label="Open menu">${icon('menu',24)}</button></div></header>`;
+ return `<header><a href="#${slug()}" data-section="overview" class="wordmark" aria-label="Peace Odufuwa, home">${marks[v]}</a><nav aria-label="Main">${options.map((id)=>`<a href="${linkTo(id)}" data-section="${id}">${sections[id]}</a>`).join('')}</nav><div class="navend">${linkCV()}<button id="burger" data-act="menu" aria-expanded="false" aria-label="Open menu">${icon('menu',24)}</button></div></header>`;
 }
 
 
@@ -125,14 +266,7 @@ function content(){
  return [[experience,lab,research,about],[experience,research,lab,about],[research,lab,experience,about],[lab,experience,research,about],[about,experience,research,lab],[lab,research,experience,about]][v].map(make=>make()).join('');
 }
 function footer(){return `<footer><div class="wrap"><a data-section="overview" href="#${slug()}">Back to top</a><span>Peace Odufuwa · BMLS</span>${linkCV()}</div></footer>`}
-function styleVariant(){
- const {tone,type}=pref(); const doc=document.documentElement;
- doc.style.setProperty('--accent',variants[v].colour[tone]);
- doc.dataset.variant=slug();
- doc.dataset.font=['original','serif','sans'][type];
- doc.classList.toggle('still-mode',preferences.still);
- document.querySelector('meta[name=theme-color]').content=['#f2edff','#0d332b','#020e14','#ffffff','#fff2e5','#f5f9ff'][v];
-}
+
 function markNav(id){
  site.querySelectorAll('nav a').forEach(a=>a.dataset.section===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 }
@@ -150,8 +284,9 @@ function renderDock(){
  if(fixedView)return;
  dock.classList.toggle('collapsed',compact);
  if(compact){dock.innerHTML=`<button data-act="collapse" class="return">${icon('grid',17)} Designs</button>`;return}
- const options=variants.map(({name},i)=>`<button data-choice="${i}" title="${n2(i)} · ${name}" aria-label="Design ${i+1}, ${name}" aria-pressed="${i===v}" class="thumb thumb${i}">${photo(i)}${fave(i)?'<span class="loved">'+icon('heart',14)+'</span>':''}</button>`).join('');
- dock.innerHTML=`<button class="collection" data-act="gallery" title="View all six designs" aria-label="View all six designs">${icon('grid',21)}<span><small><span class="desktag">Design </span>${n2(v)} / 06<span class="phonetag"> · ${variants[v].name}</span></small><b>${variants[v].name}</b></span></button><i></i><div class="choices">${options}</div><i></i><div class="tools">${favButton()}${tool('tune','tune','Personalise this design')}${tool('collapse','expand','Hide design controls')}</div>`;
+ const options=variants.map(({name},i)=>`<button data-choice="${i}" title="${n2(i)} · ${name}" aria-label="Design ${i+1}, ${name}" aria-pressed="${i===v}" class="thumb thumb${i}" style="--mini:${artFilter(pref(i),i)};--mini-paper:${colours(pref(i))[0]}">${photo(i)}${fave(i)?'<span class="loved">'+icon('heart',14)+'</span>':''}</button>`).join('');
+ dock.innerHTML=`<button class="collection" data-act="gallery" title="View all six designs" aria-label="View all six designs">${icon('grid',21)}<span><small><span class="desktag">Design </span>${n2(v)} / 06<span class="phonetag"> · ${variants[v].name}</span></small><b>${variants[v].name}</b></span></button><i></i><div class="choices">${options}</div><i></i><div class="tools">${favButton()}${tool('flip',night(pref())?'sun':'moon',night(pref())?'Switch to light mode':'Switch to dark mode','modeflip',20)}<button data-act="tune" class="tuneButton" aria-label="Personalise this design">${icon('tune',18)} <span>Personalise</span></button>${tool('collapse','expand','Hide design controls')}</div>`;
+ styleVariant();
 }
 function openDialog(kind,html){
  if(!modal.open)returnFocus=document.activeElement;
@@ -161,61 +296,175 @@ function openDialog(kind,html){
  modal.scrollTop=0;
 }
 function gallery(){
- const short=variants.map((x,i)=>`<article class="option ${i===v?'selected':''}"><button data-choice="${i}"><span class="sample thumb${i}">${photo(i)}${i===v?`<span class="viewing">${icon('check',16)} Viewing</span>`:''}</span><strong>${n2(i)} &nbsp; ${x.name}</strong><span>${x.desc}</span></button>${favButton(i)}</article>`).join('');
+ const short=variants.map((x,i)=>`<article class="option ${i===v?'selected':''}"><button data-choice="${i}"><span class="sample thumb${i}" style="--mini:${artFilter(pref(i),i)};--mini-paper:${colours(pref(i))[0]}">${photo(i)}${i===v?`<span class="viewing">${icon('check',16)} Viewing</span>`:''}</span><strong>${n2(i)} &nbsp; ${x.name}</strong><span>${x.desc}</span></button>${favButton(i)}</article>`).join('');
  openDialog('gallery',`<h2 id="modalTitle">Six portfolio designs</h2><p>Open a design to explore it. Save your favourites with the heart.</p><div class="samplegrid">${short}</div><div class="gallery-actions"><button class="dark" data-act="choice">${icon('copy',17)} Share my choice</button><button class="pale" data-act="tune">${icon('tune',17)} Personalise ${variants[v].name}</button><button class="pale" data-act="export">${icon('download',17)} Download ${variants[v].name}</button></div><p class="dlstatus" role="status"></p>`);
 }
-const typeNames=['Original','Serif','Sans serif'];
-function tuning(){
- const x=variants[v],{tone,type}=pref();
- openDialog('tuning',`<small>Design ${n2(v)}</small><h2 id="modalTitle">Personalise ${x.name}</h2><div class="settings"><b>Accent colour</b><div class="row">${x.colour.map((c,i)=>`<button class="tone" data-tone="${i}" aria-pressed="${tone===i}"><span style="background:${c}"></span>${x.tones[i]}</button>`).join('')}</div><b>Heading style</b><div class="row">${typeNames.map((t,i)=>`<button class="typo" data-type="${i}" aria-pressed="${type===i}">${t}</button>`).join('')}</div><label class="motion"><input type="checkbox" id="still" ${preferences.still?'checked':''}> Reduce motion on all designs</label></div><div class="gallery-actions"><button class="dark" data-act="close">Done</button><button class="pale" data-act="reset">Reset design</button></div><button class="textbutton" data-act="choice">Share my choice</button>`);
+
+const pick=(key,value,label,body,cls='')=>`<button type="button" class="${cls}" aria-label="${label}" aria-pressed="${pref()[key]===value}" data-setting="${key}" data-val="${value}">${body}</button>`;
+const strip=(key,opts,names=[])=>`<div class="segments cols${opts.length}">${opts.map((label,i)=>pick(key,i,label,(names[i]?icon(names[i],17):'')+label)).join('')}</div>`;
+const tabs=['Colours','Fonts','Details'];
+function controls(){
+ if(tabIndex===0){
+  const swatches=palettes.map(([label],i)=>pick('palette',i,label,`<span class="swatches"></span><span>${label}</span><b class="chosen">${icon('check',13)}</b>`,'palette')).join('');
+  return `<div class="editline"><h3>Appearance</h3></div>${strip('mode',modes,['sun','moon','system'])}
+  <div class="editline"><h3>Colour palette</h3><span class="currentColour"></span></div><div class="swatchgrid">${swatches}</div>
+  <div class="customline"><label for="wheel"><span class="wheel-wrap"><input id="wheel" type="color" aria-label="Custom colour"></span>Custom colour</label><div class="hex"><span>#</span><input id="hexcode" type="text" aria-label="Six-digit hex colour" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="7"></div></div>
+  <p class="assist" id="contrastInfo"></p>`;
+ }
+ if(tabIndex===1){
+  return `<div class="typeproof"><div>Peace <em>Odufuwa</em></div><p>Medical Laboratory Science</p></div>
+  <div class="editline"><h3>Heading font</h3></div><div class="fontlist">${heads.map(([name,css],i)=>pick('heading',i,name,`<span style="font-family:${css};font-weight:${i===3?700:400}">Aa</span>${name}`)).join('')}</div>
+  <div class="editline"><h3>Body font</h3></div><div class="fontlist bodies">${bodies.map(([name,css],i)=>pick('body',i,name+' for body text',`<span style="font-family:${css}">${name}</span>`)).join('')}</div>
+  <div class="editline"><h3>Reading size</h3></div>${strip('size',sizes)}`;
+ }
+ return `<div class="editline"><h3>Button shape</h3></div><div class="corners">${shapes.map((name,i)=>pick('shape',i,name,`<span class="outline edge${i}"></span>${name}`)).join('')}</div>
+ <div class="editline"><h3>Section spacing</h3></div>${strip('gap',spacing)}
+ <div class="editline"><h3>Motion</h3></div>${strip('still',['Animated','Reduced'],['pulse','pause'])}
+ <p class="assist">Your device’s reduced motion setting always takes priority.</p>
+ <div class="editscope"><h3>Use this look throughout</h3><p>Match the colours, fonts and spacing on the other designs. Keep each layout and its artwork.</p><button data-act="all">${icon('layers',18)} Apply to all six</button></div>`;
+}
+function tuning(fresh=true){
+ if(fresh){tabIndex=0;revert=null}
+ openDialog('tuning',`<div class="studio"><div class="editorhead"><div><small>Design ${n2(v)} · ${variants[v].name}</small><h2 id="modalTitle">Personalise</h2></div><button data-act="shuffle" class="shuffle">${icon('dice',18)} Surprise me</button></div>
+ <div class="tabstrip" role="group" aria-label="Personalisation sections">${tabs.map((label,i)=>`<button data-tab="${i}" aria-pressed="${i===tabIndex}">${icon(['palette','type','tune'][i],17)}${label}</button>`).join('')}</div>
+ <div class="editbody" id="options">${controls()}</div>
+ <div class="editfoot"><div class="savebar"><span id="saved" role="status"></span><button data-act="undo">Undo</button><button data-act="reset">${icon('reset',15)} Reset</button></div>
+ <div class="endactions"><button data-act="choice">${icon('share',18)} Share look</button><button class="accept" data-act="close">${icon('check',18)} Done</button></div></div></div>`);
+ paintEditor();
+}
+function paintEditor(status){
+ const p=pref();
+ if(!modal.open||!modal.matches('.tuning'))return;
+ modal.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tab===tabIndex));
+ modal.querySelectorAll('[data-setting]').forEach(b=>{
+  const k=b.dataset.setting,i=+b.dataset.val;
+  b.setAttribute('aria-pressed',i===p[k]&&(k!=='palette'||!p.custom));
+  if(k==='palette'){
+   const [paper,mist,ink,accent]=colours({...p,custom:'',palette:i});
+   b.querySelector('.swatches').style.background=`linear-gradient(100deg,${paper} 0% 24%,${mist} 24% 48%,${accent} 48% 75%,${ink} 75% 100%)`;
+  }
+ });
+ if($('#wheel')){
+  const c=p.custom||colours(p)[3];
+  $('.currentColour').textContent=p.custom?'Custom':palettes[p.palette][0];
+  $('#wheel').value=c;
+  if(document.activeElement!==$('#hexcode'))$('#hexcode').value=c.slice(1).toUpperCase();
+  $('.customline').classList.toggle('picked',!!p.custom);
+  $('#contrastInfo').textContent=p.custom&&colours(p)[3].toLowerCase()!==p.custom.toLowerCase()?'Adjusted to '+colours(p)[3].toUpperCase()+' for readable text.':'Pick a colour or enter a six-digit hex code.';
+ }
+ $('#saved').textContent=status||(canSave?(preview?'Shared look':looksLikeOriginal(v,p)?'Original style':'Saved on this device'):'This session only');
+ modal.querySelector('[data-act=undo]').hidden=!revert;
+}
+function backup(){revert={preferences:JSON.parse(JSON.stringify(preferences)),preview}}
+function refreshStyle(message){
+ styleVariant();persist();
+ if(!fixedView&&location.hash.includes('?style=')){
+  const oldSection=location.hash.split('?')[0].split('/')[1];
+  try{history.replaceState(null,'',linkTo(sections[oldSection]?oldSection:'overview',true))}catch{}
+ }
+ paintEditor(canSave?message:'This session only');
+}
+function applyTheme(changes,keepUndo=false){
+ if(!keepUndo)backup();
+ preferences.theme[v]=clean(v,{...pref(),...changes});preview=null;
+ refreshStyle();
+}
+function useAll(){
+ backup();
+ const style=pref();preview=null;
+ variants.forEach((_,i)=>preferences.theme[i]={...style});
+ refreshStyle('Applied to all six');
+}
+function undo(){
+ if(!revert)return;
+ ({preferences,preview}=revert);revert=null;refreshStyle('Undone');
+}
+function shuffle(){
+ const p=pref(),one=arr=>arr[Math.floor(Math.random()*arr.length)];
+ const pair=one([[0,0],[1,1],[2,0],[3,1],[4,0],[5,2],[6,0],[7,1]].filter(([h])=>h!==p.heading));
+ applyTheme({palette:(p.palette+1+Math.floor(Math.random()*8))%9,custom:'',heading:pair[0],body:pair[1],shape:one([1,2,3])});
 }
 function choice(){
- const {tone,type}=pref(),x=variants[v];
+ const p=pref(),x=variants[v];
  const rest=preferences.favourites.filter(i=>i!==v).map(i=>`${n2(i)} ${variants[i].name}`);
- const message=`My choice is design ${n2(v)}, ${x.name}, with the ${x.tones[tone].toLowerCase()} accent and ${type===0?'original headings':typeNames[type].toLowerCase()+' headings'}.${preferences.still?' Please reduce the motion.':''}${rest.length?' I also liked '+new Intl.ListFormat('en-GB').format(rest)+'.':''}`;
- openDialog('choicebox',`<h2 id="modalTitle">Share my choice</h2><p>Copy this note into a message. You can edit it first.</p><textarea aria-label="My design choice" rows="5">${message}</textarea><div class="gallery-actions"><button class="dark" data-act="copy">${icon('copy',18)} Copy message</button><button class="pale" data-act="gallery">All designs</button></div><p id="result" role="status"></p>`);
+ const mode=p.mode===2?'automatic mode':modes[p.mode].toLowerCase()+' mode';
+ const message=`I like design ${n2(v)}, ${x.name}, in ${mode} with ${p.custom||palettes[p.palette][0]} colours. I chose ${heads[p.heading][0]} for headings and ${bodies[p.body][0]} for body text.${rest.length?' I also liked '+new Intl.ListFormat('en-GB').format(rest)+'.':''}\n\nHere’s my look ${publicLink()}`;
+ openDialog('choicebox',`<h2 id="modalTitle">Share my look</h2><p>Anyone with this link can see your version of ${x.name}. Your favourites stay on this device unless you include them in the message.</p><div class="looklink"><input readonly aria-label="Link to this look" value="${publicLink()}"><button class="dark" data-act="copy-link">${icon('link',17)} Copy link</button></div><label for="message">Message to send</label><textarea id="message" aria-label="My design choice" rows="6">${message}</textarea><div class="gallery-actions"><button class="dark" data-act="copy">${icon('copy',17)} Copy message</button><button class="pale" data-act="gallery">All designs</button></div><p id="result" role="status"></p>`);
 }
-async function copyNote(){
- const area=modal.querySelector('textarea');let copied=false;
+async function copyNote(justLink=false){
+ const area=modal.querySelector(justLink?'.looklink input':'textarea');let copied=false;
  try{await navigator.clipboard.writeText(area.value);copied=true}catch{area.focus();area.select();try{copied=document.execCommand('copy')}catch{}}
- if($('#result'))$('#result').textContent=copied?'Copied. Paste it into your message.':'Select the note and use Copy on your device.';
+ if($('#result'))$('#result').textContent=copied?(justLink?'Link copied.':'Message copied.'):'Select the text and use Copy on your device.';
 }
+const editorIcons={
+ moon:'<path d="M20.7 14.2A9 9 0 0 1 9.8 3.3 9 9 0 1 0 20.7 14.2Z"/>',
+ system:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-10 12 12)"/><path d="M7.5 9h.1m4.4 3h.1m4.4 3h.1M15 7.5h.1m-6.1 9h.1" stroke-width="2.8"/>',
+ type:'<path d="M3 7V4h13v3M9.5 4v16M6 20h7m0-8V10h9v2m-4.5-2v10M15 20h5"/>',
+ palette:'<path d="M12 2a10 10 0 0 0 0 20 2.3 2.3 0 0 0 1.8-3.8c-1.6-2-.2-4 1.7-4H18a4 4 0 0 0 4-4C22 5.5 17 2 12 2Z"/><path d="M7 10h.1M11 6.5h.1M16 8h.1M6.5 15h.1" stroke-width="2.8"/>',
+ pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+ reset:'<path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.5.4l3-3a5 5 0 0 0-7-7l-1.6 1.5M14 11a5 5 0 0 0-7.5-.4l-3 3a5 5 0 0 0 7 7l1.6-1.5"/>',
+ share:'<circle cx="17.5" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="17.5" cy="19" r="3"/><path d="m7.6 10.6 7.3-4.2m-7.3 7 7.3 4.2"/>'
+};
+Object.assign(icons,editorIcons);
+modal.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='wheel'){applyTheme({custom:t.value},t.dataset.started==='yes');t.dataset.started='yes'}
+ if(t.id==='hexcode'){
+  const c='#'+t.value.trim().replace(/^#/,'');
+  t.setAttribute('aria-invalid',!hexOK(c));
+  if(hexOK(c))applyTheme({custom:c.toLowerCase()});
+  else $('#contrastInfo').textContent='Enter six characters using 0–9 and A–F.';
+ }
+});
+modal.addEventListener('change',e=>{
+ if(e.target.id==='wheel')delete e.target.dataset.started;
+});
+modal.addEventListener('focusout',e=>{
+ if(e.target.id==='hexcode'){
+  e.target.removeAttribute('aria-invalid');
+  e.target.value=(pref().custom||colours(pref())[3]).slice(1).toUpperCase();paintEditor();
+ }
+});
+
+
 function study(i){
  const item=studies[i];
  openDialog('study',`<div class="cover">${photo(item.img)}</div><div class="read"><small>${item.field}</small><h2 id="modalTitle">${item.name}</h2><h3>${item.headline}</h3><p>${item.body}</p><div class="fact"><small>${item.label}</small>${item.value}</div><button class="textbutton" data-study="${1-i}">${icon('book',18)} ${studies[1-i].name}</button></div>`);
 }
-function applyTheme(change){
- preferences.theme[v]={...pref(),...change};persist();styleVariant();
- modal.querySelectorAll('[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tone===pref().tone)));
- modal.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.type===pref().type)));
-}
+
 function menu(state){
  $('header').classList.toggle('open',state);
  const el=$('#burger');el.setAttribute('aria-expanded',state);el.setAttribute('aria-label',state?'Close menu':'Open menu');el.innerHTML=icon(state?'cross':'menu',24);
 }
 function choose(i,remember=true){
  if(modal.open)modal.close();
+ if(remember&&i!==v)preview=null;
  v=fixedView?.index??i;compact=false;draw();
  if(remember)setHash('overview');
  window.scrollTo({top:0,behavior:'instant'});
 }
 function setHash(id){
- const dest='#'+slug()+(id==='overview'?'':'/'+id);
+ const dest=linkTo(id);
  if(location.hash!==dest){try{history.pushState(null,'',dest)}catch{location.hash=dest}}
 }
 function go(id,animate=true){
- if(!sections[id])return;
+ if(!Object.hasOwn(sections,id))return;
  menu(false);
  const el=document.getElementById(id);
- el.scrollIntoView({behavior:animate&&!preferences.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+ el.scrollIntoView({behavior:animate&&!pref().still&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
  markNav(id);
 }
 function route(){
- const [token,sec]=location.hash.slice(1).toLowerCase().split('/');
+ const [routePath,params]=location.hash.slice(1).split('?');
+ const [token,sec]=routePath.toLowerCase().split('/');
  const i=variants.findIndex(x=>x.name.toLowerCase()===token);
+ const look=!fixedView&&i>=0&&decodeLook(i,new URLSearchParams(params).get('style'));
+ preview=look?{index:i,style:look}:null;
  choose(Math.max(0,i),false);
  const to=i===-1?token:sec;
- if(sections[to] && to!=='overview') requestAnimationFrame(()=>go(to,false));
+ if(Object.hasOwn(sections,to)&&to!=='overview')requestAnimationFrame(()=>go(to,false));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');
@@ -227,17 +476,23 @@ document.addEventListener('click',e=>{
  const d=b.dataset,a=d.act,keys=e.detail===0;
  if(b.classList.contains('skip')){e.preventDefault();const first=$('#work section');setHash(first.id);go(first.id);$('#work').focus({preventScroll:true});return}
  if(d.section){e.preventDefault();setHash(d.section);go(d.section);return}
- if(d.choice!==undefined){choose(+d.choice);if(keys)dock.querySelector('[aria-pressed=true]').focus({preventScroll:true});return}
+ if(d.choice!==undefined){choose(+d.choice);if(keys)dock.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});return}
  if(d.study!==undefined){study(+d.study);return}
  if(d.topic!==undefined){openDialog('topic',`<div class="read">${showSkill(+d.topic).replace('<h3>','<h3 id="modalTitle">')}</div>`);return}
  if(d.skill!==undefined){
   document.querySelectorAll('[data-skill]').forEach(el=>el.setAttribute('aria-pressed',el===b));
   $('.subject').innerHTML=showSkill(+d.skill);
-  if(matchMedia('(max-width:720px)').matches&&$('.subject').getBoundingClientRect().bottom>innerHeight-98)$('.subject').scrollIntoView({block:'center',behavior:preferences.still?'instant':'smooth'});
+  if(matchMedia('(max-width:720px)').matches&&$('.subject').getBoundingClientRect().bottom>innerHeight-98)$('.subject').scrollIntoView({block:'center',behavior:pref().still?'instant':'smooth'});
   return;
  }
- if(d.tone!==undefined){applyTheme({tone:+d.tone});return}
- if(d.type!==undefined){applyTheme({type:+d.type});return}
+ if(d.tab!==undefined){
+  tabIndex=+d.tab;
+  $('#options').innerHTML=controls();$('#options').scrollTop=0;
+  paintEditor();return;
+ }
+ if(d.setting){
+  applyTheme({[d.setting]:+d.val,...(d.setting==='palette'?{custom:''}:{})});return;
+ }
  if(!a)return;
  if(a.startsWith('favourite')){
   const i=Number(a.slice(-1));
@@ -253,14 +508,19 @@ document.addEventListener('click',e=>{
   case 'collapse':compact=!compact;renderDock();if(keys)dock.querySelector('button').focus();break;
   case 'close':modal.close();break;
   case 'tune':tuning();break;
-  case 'reset':applyTheme({tone:0,type:0});break;
+  case 'flip':applyTheme({mode:night(pref())?0:1});break;
+  case 'reset':applyTheme(initial(v));break;
+  case 'shuffle':shuffle();break;
+  case 'undo':undo();break;
+  case 'all':useAll();break;
+  case 'copy-link':copyNote(true);break;
   case 'choice':choice();break;
   case 'copy':copyNote();break;
   case 'export':downloadDesign(b);break;
   case 'menu':menu(!$('header.open'));break;
  }
 });
-modal.addEventListener('change',e=>{if(e.target.id==='still'){preferences.still=e.target.checked;persist();styleVariant()}});
+
 modal.addEventListener('close',()=>{document.body.classList.remove('locked');if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true})});
 document.addEventListener('keydown',e=>{
  if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -301,7 +561,7 @@ site.addEventListener('touchend',e=>{
 
 async function downloadDesign(button){
  const status=modal.querySelector('.dlstatus');
- const data={index:v,pref:pref(),still:preferences.still};
+ const data={index:v,pref:pref()};
  const file='Peace-Odufuwa-'+variants[v].name+'.html';
  button.disabled=true;
  try{
@@ -318,7 +578,7 @@ async function downloadDesign(button){
    source.querySelector('body').removeAttribute('class');
    html='<!doctype html>\n'+source.outerHTML;
   } else {
-   const res=await fetch('Peace-Odufuwa-Portfolios.html');
+   const res=await fetch('Peace-Odufuwa-Portfolios.html?v=2',{cache:'no-cache'});
    if(!res.ok)throw new Error('Could not load portfolio');
    html=await res.text();
   }

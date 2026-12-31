@@ -243,7 +243,6 @@ footer{padding:2.3rem 0 8.8rem;border-top:1px solid var(--line)}
 footer .wrap{display:flex;gap:1.6rem;align-items:center;justify-content:space-between}
 footer a:first-child{text-decoration:underline;text-underline-offset:4px}
 /* Design switcher */
-#dock,#notice,.gallery,.tuning,.choicebox{font-family:DM,Arial,sans-serif;color:#272337;--ink:#272337;--accent:#6844c3;--on:white;--muted:#635f6f;--line:#e2dfea}
 #dock{z-index:7;position:fixed;left:50%;bottom:calc(clamp(1.05rem,3.6vh,2.7rem) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:1.06rem;align-items:center;padding:.85rem 1rem .85rem 1.4rem;background:#fffc;box-shadow:0 14px 47px #1d0e4e1c,0 2px 7px #2215420d,0 0 0 1px #48346b0d;border:1px solid #fffffff0;border-radius:1.53rem;backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);max-width:calc(100% - 2rem);transition:bottom .3s}
 #dock small{color:#60596e;font-size:.76rem;font-weight:400;text-transform:none;letter-spacing:0}
 .collection,.choices,.tools,.return,.tool{display:flex;align-items:center}
@@ -296,19 +295,11 @@ dialog p{color:var(--muted);text-wrap:pretty}
 .option>button:first-child>span:last-child{color:#655f72;font-size:.92rem;line-height:1.35;margin-top:.27rem}
 .option .tool{position:absolute;right:.8rem;top:.8rem;background:#fffd;border-radius:50%;width:2.2rem;height:2.2rem}
 .viewing{position:absolute;top:.4rem;left:.4rem;background:#fff;color:#453089;font-size:.8rem;border-radius:1rem;padding:.35rem .55rem;display:flex;align-items:center;gap:.3rem}
-.gallery-actions,.dark,.pale,.row,.row button,.motion,.textbutton{display:flex;align-items:center;gap:.6rem;justify-content:center}
+.gallery-actions,.dark,.pale,.textbutton{display:flex;align-items:center;gap:.6rem;justify-content:center}
 .gallery-actions{flex-wrap:wrap}
 .dark,.pale{font-size:.95rem;font-weight:700;border-radius:2rem;padding:.76rem 1.15rem;transition:all .25s}
 .dark{background:#271d40;color:white}
 .pale{background:#f2effa;color:#392854}
-.settings{margin:1.7rem 0;padding:1.5rem 0;border-block:1px solid #ebe8f1}
-.row{margin:.65rem 0 1.25rem}
-.row button{flex:1;padding:.64rem .3rem;border:1px solid #d5d0e4;border-radius:.6rem;font-size:.9rem;flex-wrap:wrap}
-.row button span{display:inline-block;width:1.1rem;height:1.1rem;border:1px solid #251d501c;border-radius:50%}
-.row button[aria-pressed=true]{background:#f3efff;border-color:#714cc9;color:#482c93}
-.typo:nth-child(2){font-family:Lora,serif}
-.motion{justify-content:start}
-.motion input{accent-color:#6941ca;width:1.2rem;height:1.2rem;margin:0}
 .textbutton{margin:1.3rem auto 0;font-size:.96rem;font-weight:700;color:var(--accent);border-bottom:1px solid}
 textarea{border:1px solid #dad4ef;border-radius:.7rem;display:block;padding:.8rem 1rem;width:100%;resize:vertical;margin:1.2rem 0}
 #result:not(:empty){margin-top:1rem;text-align:center}
@@ -594,6 +585,307 @@ textarea{border:1px solid #dad4ef;border-radius:.7rem;display:block;padding:.8re
  .gallery .option strong{margin:.35rem .35rem 0}
 }
 
+
+/* Live colour and typography settings */
+:root{
+ --soft:color-mix(in srgb,var(--paper) 91%,var(--accent));
+ --hairline:color-mix(in srgb,var(--ink) 16%,transparent);
+ --wash:color-mix(in srgb,var(--paper) 90%,transparent);
+ --glass:color-mix(in srgb,var(--paper) 87%,transparent);
+ --panel:color-mix(in srgb,var(--paper) 44%,white);
+ --shadow:0 18px 70px #1d123129,0 3px 12px #24104112;
+ --tint:color-mix(in srgb,var(--paper) 92%,var(--ink));
+ --editor-text:color-mix(in srgb,var(--ink) 75%,var(--paper));
+ color-scheme:light;
+}
+:root[data-mode=dark]{color-scheme:dark;--panel:color-mix(in srgb,var(--paper) 94%,white);--shadow:0 20px 70px #0005,0 1px 8px #0003}
+body,.hero,.block,header,.scene,.subject,.btn,.labcard{transition:color .25s,background-color .3s,border-color .25s,transform .25s}
+#site .stage .art{filter:var(--artwork);transition:filter .38s ease-out}
+#site .intro p,#site .pulse-bottom p{color:var(--muted);font-size:calc(clamp(1.05rem,1.33vw,1.32rem)*var(--reading))}
+#site .pulse-bottom p{font-size:calc(1rem * var(--reading))}
+.block p,.read p,.labcard>span:last-child,.papertext>span,details summary>span>span{font-size:calc(clamp(1rem,1.18vw,1.2rem) * var(--reading))}
+.block{padding-block:calc(clamp(5.5rem,9vw,11rem) * var(--density))}
+details,.entries article,.profile-list article{padding-block:calc(1.7rem * var(--density))}
+.entries article:first-child{padding-top:0}
+.entries article:before{top:calc(1.7rem * var(--density) + .4rem)}
+.entries article:first-child:before{top:.4rem}
+#site .btn,#site nav a,#site .wordmark:not(:has(.monogram)){font-family:var(--body)}
+[data-variant=pulse] #site .wordmark{font-family:Barlow,sans-serif}
+[data-variant=solstice] #site .wordmark{font-family:Fraunces,serif}
+[data-variant=blueprint] #site .wordmark{font-family:Mono,monospace}
+#site .hero .btn.ghost{background:color-mix(in srgb,var(--paper) 53%,transparent);border-color:color-mix(in srgb,var(--ink) 28%,transparent);color:var(--ink)}
+#site .btn.ghost:hover{background:var(--mist)}
+#site .btn:not(.ghost):not(.notelink):hover{filter:brightness(1.075)}
+#site .btn:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline-color:var(--accent)}
+[data-variant=iris] #site .hero,[data-variant=iris] #site .stage{background:var(--paper)}
+[data-variant=iris] #site .scene:after{
+ background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--paper) 82%,transparent) 29%,color-mix(in srgb,var(--paper) 48%,transparent) 43%,transparent 65%),
+ linear-gradient(var(--wash),transparent 21%);
+}
+[data-variant=iris][data-mode=dark] #site .scene:after{
+ background:linear-gradient(90deg,var(--paper) 6%,var(--paper) 28%,var(--wash) 39%,transparent 68%),
+ linear-gradient(var(--paper),transparent 25%,transparent 74%,var(--paper));
+}
+[data-variant=iris] .glass{background:var(--wash);color:var(--ink);border-color:var(--hairline)}
+[data-variant=iris] .hotspot:hover .glass{background:var(--paper)}
+[data-variant=helix] #site .intro .ghost{background:var(--wash)}
+[data-variant=helix] #site .scene:after{background:radial-gradient(ellipse 62% 52% at 50% 51%,var(--paper),var(--wash) 36%,transparent 95%),linear-gradient(var(--paper) 0%,transparent 31%,transparent 65%,var(--paper))}
+[data-variant=helix] .hero{background:var(--paper)}
+[data-variant=helix][data-mode=light] .stage .scene{mix-blend-mode:multiply}
+[data-variant=helix][data-mode=dark] .stage .scene{mix-blend-mode:screen}
+[data-variant=helix] #site .intro p{color:var(--ink)}
+[data-variant=helix][data-mode=dark] #site .scene:after{background:radial-gradient(ellipse 62% 52% at 50% 51%,#000 5%,#000c 43%,transparent 95%),linear-gradient(#000 0%,transparent 30%,transparent 65%,#000)}
+[data-variant=blueprint] #site :is(.hero,.block:nth-child(even)){--rule:color-mix(in srgb,var(--accent) 10%,transparent);background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px)}
+[data-variant=blueprint][data-mode=dark] .sketch{mix-blend-mode:screen}
+[data-variant=blueprint] #site .note-index .btn.notelink{font-family:Mono,monospace}
+[data-variant=pulse][data-mode=dark] .stage .scene{border-radius:var(--card)}
+[data-variant=solstice] .seal{color:var(--on)}
+:root:not([data-font=original]) #site h1{font-weight:var(--weight);letter-spacing:-.055em;line-height:1;max-width:100%}
+:root:not([data-font=original]):not([data-variant=pulse]):not([data-variant=helix]) #site h1{font-size:clamp(4rem,min(8.55vw,13vh),10.4rem)}
+:root[data-heading="0"]:not([data-font=original]):not([data-variant=pulse]):not([data-variant=helix]) #site h1{font-size:min(10.2vw,15vh)}
+:root[data-heading="3"]:not([data-variant=pulse]) #site h1{font-size:min(10vw,15vh);line-height:.95}
+:root[data-heading="6"] #site h1{letter-spacing:-.025em;line-height:.92}
+:root[data-heading="7"]:not([data-variant=pulse]):not([data-variant=helix]) #site h1{font-size:min(8.05vw,12.5vh)}
+:root[data-variant=pulse]:not([data-font=original]) #site h1{font-size:min(10.1vw,15.5vh,11rem);letter-spacing:-.045em}
+:root[data-variant=helix]:not([data-font=original]) #site h1{font-size:min(9.5vw,14vh,10rem)}
+[data-heading="7"] #site .block h2{font-size:clamp(2rem,3.7vw,5rem)}
+[data-heading="7"] #site .block :is(h3,strong){font-size:clamp(1.2rem,1.8vw,2rem)}
+#site :is(h2,h3,.paper strong,.labcard strong,.entries strong),dialog :is(h2,h3){overflow-wrap:anywhere}
+#site .wordmark,nav a{white-space:nowrap}
+#site .hero .intro h1 em{letter-spacing:inherit}
+#site .actions .btn{white-space:normal}
+:root[data-font=original][data-variant=iris] #site h1 em{letter-spacing:-.054em}
+:root[data-mode=dark] .hero .phototag{color:#fff}
+@media(max-width:1100px){
+ #site .intro p{font-size:calc(1.02rem * var(--reading))}
+ [data-variant=iris] #site .scene:after{background:linear-gradient(90deg,var(--paper),var(--wash) 35%,transparent 80%),linear-gradient(var(--wash),transparent 24%)}
+}
+@media(max-width:1000px){
+ nav a{font-size:.89rem}
+ header .wordmark{font-size:1.05rem}
+}
+@media(max-width:720px){
+ [data-variant=iris] #site .stage .scene:after,[data-variant=helix] #site .stage .scene:after{background:linear-gradient(var(--paper),transparent 33%,transparent 49%,var(--paper) 96%)}
+ [data-variant=helix][data-mode=dark] #site .stage .scene:after{background:linear-gradient(#000,transparent 30%,transparent 53%,#000 94%)}
+ [data-variant=helix][data-mode=light] #site .stage .scene:after{background:linear-gradient(#fff,transparent 30%,transparent 53%,white 94%)}
+ [data-variant=iris] #site .stage{padding-top:clamp(14.2rem,41svh,29rem)}
+ [data-variant=iris] #site .scene{height:clamp(18.3rem,49svh,34rem)}
+ #site .intro p,#site .pulse-bottom p{font-size:calc(1rem * var(--reading))}
+ .block{padding-block:calc(4.2rem * var(--density))}
+ #site header .wordmark{font-size:clamp(.91rem,4.05vw,1.05rem)}
+ [data-variant=blueprint] #site .note-index .btn.notelink{font:700 .88rem/1.2 DM,sans-serif}
+ :root:not([data-font=original]) #site .stage h1,:root[data-variant=helix]:not([data-font=original]) #site .stage h1,:root[data-variant=pulse]:not([data-font=original]) #site .stage h1,:root:not([data-font=original]):not([data-variant=pulse]):not([data-variant=helix]) #site .stage h1{font-size:min(16.1vw,6.5rem)}
+ :root[data-heading="7"]:not([data-variant=pulse]):not([data-variant=helix]) #site .stage h1{font-size:min(15.6vw,6.2rem)}
+ :root[data-heading="3"]:not([data-variant=pulse]) #site .stage h1{font-size:min(18.5vw,7rem)}
+ :root[data-variant=pulse]:not([data-font=original]) #site .stage h1{font-size:min(15.6vw,6.3rem)}
+ [data-variant=iris] #site .hotspot{top:clamp(10.6rem,25svh,18rem)}
+ #site .intro .actions .btn{white-space:normal;font-size:.85rem}
+ #site .intro .actions .btn svg{flex-shrink:0}
+}
+
+
+/* The same controls work on the public gallery and the downloaded copy. */
+#dock,.tuning,.gallery,.choicebox{
+ font:400 1rem/1.45 DM,Arial,sans-serif;color:var(--ink);
+}
+#dock{background:var(--glass);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--ink) 12%,transparent);gap:.94rem;padding:.8rem 1rem .8rem 1.28rem}
+#dock i{background:var(--line)}
+#dock small{color:var(--editor-text)}
+#dock .collection>svg{color:var(--ink)}
+#dock .collection:hover,#dock .collection:hover svg{color:var(--accent)}
+#dock .thumb[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper)}
+#dock .tool:hover,.close:hover{background:var(--soft);color:var(--accent)}
+#dock .thumb,.option .sample{background:var(--mini-paper);overflow:hidden}
+#dock .thumb img,.option .sample img{filter:var(--mini);mix-blend-mode:normal}
+#dock .thumb5 img,.option .thumb5 img{background:none}
+.tuneButton,.shuffle,.editfoot button,.tabstrip button,.segments button,.corners button,.editscope button,.palette,.fontlist button,.customline label,.hex,.endactions,.looklink,.savebar{display:flex;align-items:center;justify-content:center;gap:.44rem}
+#dock .tools{gap:.12rem}
+.tuneButton{font-size:.9rem;font-weight:700;padding:.73rem .92rem;background:var(--ink);color:var(--paper);border-radius:100px;margin:0 .2rem;transition:background .2s,color .2s}
+.tuneButton:hover{background:var(--accent);color:var(--on)}
+[data-mode=dark] #dock .loved{color:#ff88af}
+#dock.collapsed{padding:0}
+#dock .thumb{transition:background .3s,transform .25s}
+#dock .thumb img{transition:filter .3s}
+#notice{background:var(--ink);color:var(--paper)}
+dialog.tuning,dialog.gallery,dialog.choicebox{background:var(--panel);border:1px solid var(--line)}
+dialog .close{background:var(--tint);color:var(--ink)}
+dialog .close:hover{background:var(--soft);color:var(--accent)}
+.gallery .option>button:first-child{border-color:var(--line)}
+.gallery .option.selected>button:first-child{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.gallery .option>button:first-child:hover{background:var(--soft)}
+.gallery .option>button:first-child>span:last-child,dialog.choicebox p,.gallery p{color:var(--editor-text)}
+.gallery .option .tool{background:var(--wash)}
+.gallery .option .tool:hover{color:var(--accent)}
+.gallery .loved{color:#d74566}
+.gallery .viewing{color:var(--ink);background:var(--paper)}
+:is(.choicebox,.gallery) .dark,.accept{background:var(--accent);color:var(--on)}
+:is(.choicebox,.gallery) .pale{background:var(--tint);color:var(--ink)}
+.choicebox textarea,.looklink input{background:var(--paper);border:1px solid var(--line);border-radius:.9rem;color:var(--ink)}
+.choicebox textarea{font:400 1rem/1.47 DM,Arial,sans-serif;margin-top:.5rem}
+.choicebox label{font-weight:700;font-size:.91rem}
+.looklink{margin:1.3rem 0 1.4rem;gap:.55rem}
+.looklink input{flex:1;min-width:0;padding:.76rem .8rem;font:400 1rem DM,Arial,sans-serif}
+.looklink button{font-size:.89rem}
+/* Personalisation panel */
+dialog.tuning{--ui-line:color-mix(in srgb,var(--ink) 13%,transparent);padding:0;width:min(25rem,43vw);margin:auto clamp(.92rem,2.3vw,2.8rem) auto auto;inset:0;max-height:calc(100svh - 2.4rem);overflow:hidden;border-radius:1.65rem;box-shadow:0 24px 90px #130e3436,0 2px 12px #100b2114}
+dialog.tuning::backdrop{background:#0d091807;backdrop-filter:none;-webkit-backdrop-filter:none}
+body:has(dialog.tuning[open]) #dock{opacity:0}
+.studio{display:flex;flex-direction:column;max-height:calc(100svh - 2.7rem);--space:1.4rem}
+.studio button{cursor:pointer;font-size:.91rem;line-height:1.3;transition:background .2s,border-color .2s,color .2s}
+.studio button:focus-visible{outline-offset:1px}
+.studio button[hidden]{display:none}
+.editorhead{padding:1.3rem var(--space) 1rem;display:flex;gap:.4rem;align-items:center;justify-content:space-between}
+.editorhead small{font-size:.77rem;letter-spacing:.09em;display:block;margin-bottom:.18rem}
+.editorhead h2{font:700 1.68rem/1.12 DM,sans-serif;letter-spacing:-.055em;margin:0}
+dialog.tuning .close{top:1.7rem;right:1.05rem;border-radius:50%;width:2.18rem;height:2.18rem;background:transparent}
+dialog.tuning .close:hover{background:var(--tint)}
+.studio .shuffle{margin-right:2.2rem;font-weight:700;color:var(--accent);font-size:.84rem;padding:.55rem .68rem;border-radius:5rem;background:var(--soft)}
+.studio .shuffle:hover{background:var(--accent);color:var(--on)}
+.tabstrip{display:flex;gap:.6rem;border-bottom:1px solid var(--ui-line);padding-inline:var(--space)}
+.tabstrip button{flex:1;padding:.67rem .15rem .8rem;font-weight:700;color:var(--editor-text);position:relative}
+.tabstrip button[aria-pressed=true]{color:var(--accent)}
+.tabstrip button[aria-pressed=true]:after{content:"";position:absolute;background:currentColor;inset:auto 0 -1px;height:2px}
+.editbody{padding:1.25rem var(--space) .75rem;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--hairline) transparent;overscroll-behavior:contain}
+.editline{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:1.1rem 0 .6rem}
+.editline:first-child{margin-top:0}
+.studio h3{font:700 .96rem/1.2 DM,sans-serif;letter-spacing:-.012em}
+.currentColour{font-size:.87rem;color:var(--editor-text)}
+.segments,.corners{display:flex;gap:.35rem}
+.segments{background:var(--tint);padding:.27rem;border-radius:.86rem;gap:.15rem}
+.segments button,.corners button{min-height:2.3rem;flex:1;border-radius:.65rem;font-size:.88rem}
+.segments button:hover,.studio .savebar button:hover{color:var(--accent)}
+.segments button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 5px #14103517;color:var(--accent);font-weight:700}
+.swatchgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.48rem}
+.swatchgrid .palette{border-radius:.82rem;position:relative;border:1px solid var(--ui-line);padding:.34rem .34rem .4rem;flex-direction:column;gap:.38rem;font-size:.82rem}
+.swatches{height:1.6rem;display:block;width:100%;border-radius:.52rem;box-shadow:0 0 0 1px #7771 inset}
+.chosen{display:none;position:absolute;top:.54rem;right:.54rem;background:var(--paper);color:var(--ink);border-radius:50%;height:1.05rem;width:1.05rem;align-items:center;justify-content:center}
+.chosen svg{stroke-width:2.7}
+.palette[aria-pressed=true] .chosen{display:flex}
+.swatchgrid .palette:hover,.corners button:hover,.fontlist button:hover{border-color:var(--accent)}
+.swatchgrid .palette[aria-pressed=true],.corners button[aria-pressed=true],.fontlist button[aria-pressed=true],.customline.picked{background:var(--soft);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent);color:var(--accent);font-weight:700}
+.customline{display:flex;justify-content:space-between;align-items:center;gap:.3rem;border:1px solid var(--ui-line);border-radius:.89rem;padding:.55rem .75rem;margin:.8rem 0 .48rem}
+.customline label{font-size:.88rem;cursor:pointer;font-weight:700;gap:.64rem}
+.wheel-wrap{width:1.95rem;height:1.95rem;border-radius:50%;background:conic-gradient(#ec597b,#f6b831,#8abd59,#2ecccc,#5053ea,#bc64ed,#ec597b);display:grid;place-items:center}
+.wheel-wrap input{cursor:pointer;width:1.58rem;height:1.58rem;padding:0;border:2px solid var(--paper);border-radius:50%;overflow:hidden;background:transparent}
+.wheel-wrap input::-webkit-color-swatch-wrapper{padding:0}
+.wheel-wrap input::-webkit-color-swatch,.wheel-wrap input::-moz-color-swatch{border:none;border-radius:50%}
+.hex{gap:.28rem;border-left:1px solid var(--line);padding-left:.7rem;color:var(--editor-text)}
+#hexcode{width:4.4rem;background:transparent;border:none;font:400 1rem Mono,monospace;text-transform:uppercase;border-radius:4px}
+#hexcode[aria-invalid=true]{outline:1px solid #d95869}
+.studio .assist,.editscope p{font:400 .82rem/1.45 DM,sans-serif;color:var(--editor-text)}
+.typeproof{background:var(--mist);border-radius:1rem;padding:.85rem;text-align:center;border:1px solid var(--ui-line)}
+.typeproof div{font:var(--weight) 1.8rem/1.14 var(--display);letter-spacing:-.04em;color:var(--ink)}
+.typeproof em{color:var(--accent)}
+.typeproof p{font:400 calc(.9rem * var(--reading))/1.3 var(--body);margin-top:.35rem}
+.fontlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.fontlist button,.corners button{border:1px solid var(--ui-line);gap:.5rem}
+.fontlist button{justify-content:flex-start;font:400 .82rem/1.15 DM,sans-serif;border-radius:.68rem;padding:.42rem .65rem;min-height:2.75rem}
+.fontlist button span{font-size:1.38rem;letter-spacing:-.05em}
+.fontlist.bodies button{justify-content:center}
+.fontlist.bodies span{font-size:.98rem;letter-spacing:-.02em}
+.corners button{flex-direction:column;gap:.7rem;font-size:.8rem;padding:1rem .07rem .7rem}
+.outline{display:block;border:1.7px solid currentColor;width:2.4rem;height:1.26rem}
+.edge0{border-radius:var(--r)}
+.edge2{border-radius:.44rem}
+.edge3{border-radius:999px}
+.segments+.assist{margin:.65rem 0}
+.editscope{margin-top:1.3rem;border-top:1px solid var(--ui-line);padding:1.1rem 0 .5rem}
+.editscope p{margin:.45rem 0 .75rem}
+.editscope button{width:100%;background:var(--soft);color:var(--accent);padding:.8rem;font-weight:700;border-radius:.8rem}
+.editfoot{padding:.7rem var(--space) 1.2rem;border-top:1px solid var(--ui-line);background:var(--panel)}
+.savebar{font:.83rem/1.45 DM,sans-serif;color:var(--editor-text);gap:.86rem;margin-bottom:.55rem}
+.studio .savebar button{font-size:.84rem;min-height:1.8rem}
+.savebar #saved{flex:1}
+.endactions{gap:.6rem}
+.endactions button{flex:1;border-radius:.9rem;font-weight:700;padding:.86rem .65rem}
+.endactions button:first-child{border:1px solid var(--ui-line)}
+.endactions button:first-child:hover{background:var(--tint)}
+.endactions button.accept:hover{filter:brightness(1.08)}
+
+
+@media(max-width:1100px){
+ #dock{padding:.7rem .9rem;gap:.75rem}
+ #dock .thumb{width:5.4vw;height:3.9vw}
+ #dock .choices{gap:.6rem}
+ #dock .tuneButton{padding:.76rem .8rem}
+}
+@media(max-width:875px){
+ #dock .choices,#dock i:nth-of-type(2){display:none}
+ #dock .tools{gap:.35rem}
+ #dock{gap:1.1rem;padding:.75rem 1.05rem}
+ #dock .phonetag{display:inline}
+ #dock .desktag,#dock .collection b{display:none}
+ #dock .collection>span:after{content:"All designs";display:block;font-size:.88rem;font-weight:700}
+ dialog.tuning{width:min(24rem,48vw);margin:auto .75rem auto auto}
+ .studio{--space:1rem}
+}
+@media(max-width:720px){
+ #dock{gap:.5rem;padding:.58rem .75rem}
+ #dock .tool{width:2.26rem;height:2.52rem}
+ #dock .tuneButton{font-size:.84rem;gap:.38rem;padding:.74rem .8rem}
+ #dock .collection{gap:.6rem}
+ #dock .tools{gap:.04rem}
+ dialog.tuning{width:min(29rem,100%);max-width:100vw;max-height:82dvh;margin:auto auto 0;border-radius:1.45rem 1.45rem 0 0}
+ dialog.tuning::backdrop{background:#1008210a}
+ .studio{--space:1.1rem;max-height:calc(78dvh - .25rem)}
+ .editorhead{padding:.92rem var(--space) .65rem}
+ .editorhead h2{font-size:1.37rem}
+ .editorhead small{font-size:.76rem;margin-bottom:.08rem}
+ .tabstrip button{padding:.55rem 0 .65rem}
+ dialog.tuning .close{top:1.1rem;right:.82rem}
+ .studio .shuffle{margin-right:2rem}
+ .editbody{padding:.95rem var(--space) .75rem}
+ .editline{margin:.85rem 0 .45rem}
+ .editfoot{padding:.4rem var(--space) calc(.85rem + env(safe-area-inset-bottom))}
+ .savebar{margin-bottom:.24rem}
+ .endactions button{padding:.8rem .4rem}
+ .customline{margin-top:.6rem;padding:.44rem .66rem}
+ .swatchgrid{gap:.4rem}
+ .swatchgrid .palette{gap:.22rem}
+ .swatches{height:1.36rem}
+ .chosen{top:.46rem;right:.46rem}
+ .segments button{min-height:2.45rem}
+ .looklink button.dark{width:auto;padding-inline:.82rem}
+ .typeproof div{font-size:1.54rem}
+ #dock .collection small{font-size:.75rem}
+}
+@media(max-width:449px){
+ #dock{width:max-content;max-width:calc(100vw - .8rem);padding:.46rem .5rem .46rem .72rem;gap:.4rem}
+ #dock i{display:none}
+ #dock .tool{width:2.15rem}
+ #dock .collection{gap:.4rem}
+ #dock .collection>svg{width:20px}
+ #dock .tuneButton{font-size:.83rem;padding:.65rem .64rem}
+ #dock .tuneButton svg{width:16px}
+ #dock .collection small{font-size:.75rem}
+ .gallery .gallery-actions .pale{padding:.78rem .4rem;font-size:.79rem}
+}
+@media(max-width:375px){
+ #dock .collection>svg,#dock .tuneButton svg{display:none}
+ #dock .tools .tool{width:2.1rem}
+ #dock .tuneButton{padding-inline:.58rem}
+ #dock{gap:.13rem}
+ .studio{--space:.86rem}
+ .tabstrip{gap:.18rem}
+ .studio .shuffle{font-size:.8rem;padding:.5rem}
+ .studio .shuffle svg{display:none}
+ .fontlist button{font-size:.78rem;padding-inline:.45rem}
+}
+@media(max-height:580px){
+ .studio{max-height:calc(100dvh - 1.45rem)}
+ dialog.tuning{max-height:calc(100dvh - 1rem)}
+ .editorhead{padding:.68rem var(--space) .5rem}
+ .editorhead small{display:none}
+ .editorhead h2{font-size:1.25rem}
+ dialog.tuning .close{top:.7rem}
+ .tabstrip button{padding:.42rem .1rem}
+ .editfoot{padding:.25rem var(--space) .6rem}
+ .savebar{margin:0 0 .22rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .segments button[data-setting="still"][data-val="0"]{font-weight:400}
+}
+
 </style>
 </head>
 <body>
@@ -667,21 +959,162 @@ function flower(){
 }
 const photo=(i,style='')=>`<img class="${style}" draggable="false" src="${media[i]}" alt="">`;
 const linkCV=(label='Download CV')=>`<a aria-label="${label}" class="btn download" href="${cv}" download="Peace-Odufuwa-CV.pdf">${icon('download',18)}<span>${label}</span></a>`;
-const btn=(id,label,key,cls='')=>`<a href="#${slug()}/${id}" data-section="${id}" class="btn ${cls}">${key?icon(key,19):''}${label}</a>`;
+const btn=(id,label,key,cls='')=>`<a href="${linkTo(id)}" data-section="${id}" class="btn ${cls}">${key?icon(key,19):''}${label}</a>`;
 function tool(act,key,label,cls='',s=21){return `<button class="tool ${cls}" aria-label="${label}" title="${label}" data-act="${act}">${icon(key,s)}</button>`}
 const n2=n=>String(n+1).padStart(2,'0');
 const slug=()=>variants[v].name.toLowerCase();
-let v=fixedView?.index??0,compact=false, preferences={favourites:[],theme:{},still:false},popTimer,returnFocus;
-try{let saved=JSON.parse(localStorage.getItem('po-designs-1'));if(saved?.favourites && saved.theme)preferences=saved}catch{}
-if(fixedView){preferences={favourites:[],theme:{[fixedView.index]:fixedView.pref},still:fixedView.still};dock.hidden=true;document.documentElement.classList.add('standalone')}
-const pref=(i=v)=>preferences.theme[i]??{tone:0,type:0};
-function persist(){try{localStorage.setItem('po-designs-1',JSON.stringify(preferences))}catch{}}
+
+const home='https://johnbarsisa.github.io/peace-odufuwa-portfolio/';
+const deviceDark=matchMedia('(prefers-color-scheme:dark)');
+// Surfaces, text and primary colours are paired for light and dark presentation.
+const palettes=[
+ ['Amethyst',268,['#faf9ff','#f0edfb','#201738','#6642ca'],['#120f20','#211a34','#f7f2ff','#c3abff']],
+ ['Evergreen',149,['#f6faf5','#e3efe6','#10392b','#206145'],['#0b312b','#123d35','#fff6df','#f1d38f']],
+ ['Lagoon',178,['#f2fdfd','#d8f3f2','#092d37','#046469'],['#020e14','#071d23','#f3ffff','#72fbe3']],
+ ['Crimson',357,['#ffffff','#f5f5f4','#161619','#c82521'],['#180e12','#2c1a21','#fff4ee','#ff8681']],
+ ['Terracotta',23,['#fff5e8','#fae6d4','#452618','#a33f1a'],['#23140e','#3b251a','#ffefe0','#ffaf80']],
+ ['Cobalt',229,['#f7faff','#e5efff','#142761','#1f42b5'],['#09142b','#12264b','#edf4ff','#95bcff']],
+ ['Rose',326,['#fff5fa','#fae4f1','#42182f','#9e2d67'],['#21101d','#371b30','#fff2fa','#ff9bce']],
+ ['Amber',45,['#fffbee','#f9edce','#372715','#835100'],['#211b10','#352c19','#fff8e4','#ffce67']],
+ ['Graphite',0,['#fafafa','#eaeaea','#161616','#313131'],['#111214','#202022','#f7f7f7','#dedfe2']]
+];
+const heads=[['Cormorant','Corm,Georgia,serif'],['Lora','Lora,Georgia,serif'],['Space Grotesk','Space,Arial,sans-serif'],['Barlow Condensed','Barlow,Impact,sans-serif'],['Fraunces','Fraunces,Georgia,serif'],['DM Sans','DM,Arial,sans-serif'],['Caveat','Caveat,cursive'],['DM Mono','Mono,monospace']];
+const bodies=[heads[5],heads[2],heads[1],['System','system-ui,sans-serif']];
+const modes=['Light','Dark','Auto'], sizes=['Standard','Large','Larger'],shapes=['Original','Sharp','Soft','Pill'],spacing=['Compact','Regular','Airy'];
+const initial=i=>({palette:i,mode:[1,2].includes(i)?1:0,heading:[0,1,2,3,4,2][i],body:i===2?1:0,size:0,shape:0,gap:1,still:0,custom:''});
+const fields={palette:palettes.length,mode:3,heading:heads.length,body:bodies.length,size:3,shape:4,gap:3,still:2};
+const hexOK=c=>typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c);
+function clean(i,raw){
+ const p=initial(i);
+ for(const [key,n] of Object.entries(fields)){
+  const val=raw?.[key];
+  if(Number.isInteger(val)&&val>=0&&val<n)p[key]=val;
+ }
+ if(hexOK(raw?.custom))p.custom=raw.custom;
+ return p;
+}
+let v=fixedView?.index??0,compact=false,preferences={favourites:[],theme:{}},popTimer,returnFocus;
+let preview=null,tabIndex=0,revert=null,canSave=true;
+const keyName='po-designs-2';
+function restore(){
+ if(fixedView){dock.hidden=true;document.documentElement.classList.add('standalone');return}
+ try{
+  const recent=JSON.parse(localStorage.getItem(keyName));
+  const saved=recent||JSON.parse(localStorage.getItem('po-designs-1'));
+  if(!saved)return;
+  preferences.favourites=variants.map((_,i)=>i).filter(i=>saved.favourites?.includes(i));
+  variants.forEach((x,i)=>{
+   const old=saved.theme?.[i];
+   if(recent)preferences.theme[i]=clean(i,old);
+   else {
+    const p=initial(i);
+    if(old?.tone>0&&x.colour[old.tone])p.custom=x.colour[old.tone];
+    if(old?.type===1)p.heading=i===0?1:0;
+    if(old?.type===2)p.heading=i===2||i===5?5:2;
+    p.still=+!!saved.still;preferences.theme[i]=p;
+   }
+  });
+ }catch{canSave=false}
+}
+restore();
+const pref=(i=v)=>clean(i,fixedView?.pref??(preview?.index===i?preview.style:preferences.theme[i]));
+function persist(){
+ if(fixedView)return;
+ try{localStorage.setItem(keyName,JSON.stringify(preferences));canSave=true}catch{canSave=false}
+}
+const night=p=>p.mode===2?deviceDark.matches:p.mode===1;
+const mix=(a,b,f)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-f)+parseInt(b.slice(k,k+2),16)*f).toString(16).padStart(2,'0')).join('');
+function luminance(hex){
+ const c=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+ return .2126*c[0]+.7152*c[1]+.0722*c[2];
+}
+function ratio(c,d){const a=luminance(c)+.05,b=luminance(d)+.05;return Math.max(a,b)/Math.min(a,b)}
+function colours(p){
+ const dark=night(p), selected=palettes[p.palette];
+ if(!p.custom)return selected[dark?3:2];
+ const base=dark?'#09090e':'#ffffff',toward=dark?'#ffffff':'#060610';
+ const paper=mix(base,p.custom,dark?.085:.055),mist=mix(base,p.custom,dark?.18:.12),ink=mix(toward,p.custom,.13);
+ let accent=p.custom;
+ for(let t=1;t<=20&&Math.min(ratio(accent,mist),ratio(accent,paper))<4.6;t++)accent=mix(p.custom,toward,t*.05);
+ return [paper,mist,ink,accent];
+}
+function hue(c){
+ const [r,g,b]=[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));
+ const peak=Math.max(r,g,b),d=peak-Math.min(r,g,b);
+ return d<10?null:((peak===r?(g-b)/d:peak===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360;
+}
+function artFilter(p,i=v){
+ const isDark=night(p);
+ const target=p.custom?hue(p.custom):p.palette===8?null:palettes[p.palette][1];
+ const shift=(target??0)-palettes[i][1];
+ let filter=target===null?'grayscale(1)':`hue-rotate(${shift}deg)`;
+ if(i===1||i===4)filter=target===null?'grayscale(1)':p.palette===i&&!p.custom?'none':'saturate(.85)';
+ if(i===2&&!isDark)filter+=' invert(1) hue-rotate(180deg) saturate(1.5)';
+ if(i===5&&isDark)filter+=' invert(1) hue-rotate(180deg) brightness(1.55)';
+ if(i===0&&isDark)filter+=' brightness(.69) saturate(1.28)';
+ if(i===3&&isDark)filter+=' brightness(.85)';
+ return filter;
+}
+function styleVariant(){
+ const p=pref(),root=document.documentElement;
+ const [paper,mist,ink,accent]=colours(p);
+ const on=ratio('#ffffff',accent)>=4.5?'#ffffff':'#080914';
+ const set=(k,value)=>root.style.setProperty('--'+k,value);
+ Object.entries({paper,mist,ink,accent,on,artwork:artFilter(p),display:heads[p.heading][1],body:bodies[p.body][1],weight:p.heading===3||p.heading===2&&[2,5].includes(v)?700:400,reading:[1,1.11,1.23][p.size],density:[.72,1,1.33][p.gap]}).forEach(([k,val])=>set(k,val));
+ if(p.shape){set('r',['','0px','14px','999px'][p.shape]);set('card',['','0px','18px','32px'][p.shape])}
+ else {root.style.removeProperty('--r');root.style.removeProperty('--card')}
+ root.dataset.variant=slug();
+ root.dataset.font=p.heading===initial(v).heading?'original':[0,1,4,6].includes(p.heading)?'serif':'sans';
+ root.dataset.heading=p.heading;
+ root.dataset.body=p.body;
+ root.dataset.mode=night(p)?'dark':'light';
+ root.dataset.size=p.size;
+ root.dataset.palette=p.custom?'custom':p.palette;
+ root.classList.toggle('still-mode',!!p.still);
+ document.querySelector('meta[name=theme-color]').content=paper;
+ const modeButton=dock.querySelector('[data-act="flip"]');
+ if(modeButton){
+  const title=night(p)?'Switch to light mode':'Switch to dark mode';
+  modeButton.innerHTML=icon(night(p)?'sun':'moon',20);
+  modeButton.title=title;modeButton.setAttribute('aria-label',title);
+ }
+ const thumb=dock.querySelector('.thumb[aria-pressed=true] img');
+ if(thumb)thumb.style.filter=artFilter(p);
+ dock.querySelectorAll('.thumb').forEach((el,i)=>{
+  const local=pref(i);
+  el.style.setProperty('--mini',artFilter(local,i));
+  el.style.setProperty('--mini-paper',colours(local)[0]);
+ });
+}
+const looksLikeOriginal=(i,p)=>JSON.stringify(initial(i))===JSON.stringify(p);
+function encodeLook(p){
+ return Object.keys(fields).map(k=>p[k]).join('')+p.custom.slice(1);
+}
+function decodeLook(i,code){
+ if(!code||!/^[0-8][0-2][0-7][0-3][0-2][0-3][0-2][0-1](?:[0-9a-f]{6})?$/i.test(code))return null;
+ const p=initial(i);
+ Object.keys(fields).forEach((k,j)=>p[k]=Number(code[j]));
+ if(code.length>8)p.custom='#'+code.slice(8);
+ return p;
+}
+function linkTo(id='overview',share=false){
+ const suffix=(!fixedView&&(share||preview?.index===v))?'?style='+encodeLook(pref()):'';
+ return '#'+slug()+(id==='overview'?'':'/'+id)+suffix;
+}
+function publicLink(){return home+linkTo('overview',true)}
+deviceDark.addEventListener?.('change',()=>{
+ if(pref().mode!==2)return;
+ styleVariant();
+ if(modal.open&&modal.matches('.tuning'))paintEditor();
+});
+
+
 function notify(msg){notice.textContent=msg;notice.classList.add('on');clearTimeout(popTimer);popTimer=setTimeout(()=>notice.classList.remove('on'),2600)}
 const sections={overview:'Overview',experience:'Experience',skills:'Skills',research:'Research',about:'About'};
 function navigation(){
  const options=[['overview','about','experience','skills','research'],['overview','experience','research','skills','about'],['overview','research','skills','experience','about'],['overview','skills','experience','research','about'],['overview','about','experience','research','skills'],['overview','skills','research','experience','about']][v];
  const marks=[flower()+'Peace Odufuwa','<span class="monogram">PO</span> Clinical Journal',icon('atom',28)+'Peace Odufuwa',icon('pulse',37)+'PO',icon('sun',30)+'Peace Odufuwa',icon('book',28)+'Lab notebook'];
- return `<header><a href="#${slug()}" data-section="overview" class="wordmark" aria-label="Peace Odufuwa, home">${marks[v]}</a><nav aria-label="Main">${options.map((id)=>`<a href="#${slug()}/${id}" data-section="${id}">${sections[id]}</a>`).join('')}</nav><div class="navend">${linkCV()}<button id="burger" data-act="menu" aria-expanded="false" aria-label="Open menu">${icon('menu',24)}</button></div></header>`;
+ return `<header><a href="#${slug()}" data-section="overview" class="wordmark" aria-label="Peace Odufuwa, home">${marks[v]}</a><nav aria-label="Main">${options.map((id)=>`<a href="${linkTo(id)}" data-section="${id}">${sections[id]}</a>`).join('')}</nav><div class="navend">${linkCV()}<button id="burger" data-act="menu" aria-expanded="false" aria-label="Open menu">${icon('menu',24)}</button></div></header>`;
 }
 
 
@@ -730,14 +1163,7 @@ function content(){
  return [[experience,lab,research,about],[experience,research,lab,about],[research,lab,experience,about],[lab,experience,research,about],[about,experience,research,lab],[lab,research,experience,about]][v].map(make=>make()).join('');
 }
 function footer(){return `<footer><div class="wrap"><a data-section="overview" href="#${slug()}">Back to top</a><span>Peace Odufuwa · BMLS</span>${linkCV()}</div></footer>`}
-function styleVariant(){
- const {tone,type}=pref(); const doc=document.documentElement;
- doc.style.setProperty('--accent',variants[v].colour[tone]);
- doc.dataset.variant=slug();
- doc.dataset.font=['original','serif','sans'][type];
- doc.classList.toggle('still-mode',preferences.still);
- document.querySelector('meta[name=theme-color]').content=['#f2edff','#0d332b','#020e14','#ffffff','#fff2e5','#f5f9ff'][v];
-}
+
 function markNav(id){
  site.querySelectorAll('nav a').forEach(a=>a.dataset.section===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 }
@@ -755,8 +1181,9 @@ function renderDock(){
  if(fixedView)return;
  dock.classList.toggle('collapsed',compact);
  if(compact){dock.innerHTML=`<button data-act="collapse" class="return">${icon('grid',17)} Designs</button>`;return}
- const options=variants.map(({name},i)=>`<button data-choice="${i}" title="${n2(i)} · ${name}" aria-label="Design ${i+1}, ${name}" aria-pressed="${i===v}" class="thumb thumb${i}">${photo(i)}${fave(i)?'<span class="loved">'+icon('heart',14)+'</span>':''}</button>`).join('');
- dock.innerHTML=`<button class="collection" data-act="gallery" title="View all six designs" aria-label="View all six designs">${icon('grid',21)}<span><small><span class="desktag">Design </span>${n2(v)} / 06<span class="phonetag"> · ${variants[v].name}</span></small><b>${variants[v].name}</b></span></button><i></i><div class="choices">${options}</div><i></i><div class="tools">${favButton()}${tool('tune','tune','Personalise this design')}${tool('collapse','expand','Hide design controls')}</div>`;
+ const options=variants.map(({name},i)=>`<button data-choice="${i}" title="${n2(i)} · ${name}" aria-label="Design ${i+1}, ${name}" aria-pressed="${i===v}" class="thumb thumb${i}" style="--mini:${artFilter(pref(i),i)};--mini-paper:${colours(pref(i))[0]}">${photo(i)}${fave(i)?'<span class="loved">'+icon('heart',14)+'</span>':''}</button>`).join('');
+ dock.innerHTML=`<button class="collection" data-act="gallery" title="View all six designs" aria-label="View all six designs">${icon('grid',21)}<span><small><span class="desktag">Design </span>${n2(v)} / 06<span class="phonetag"> · ${variants[v].name}</span></small><b>${variants[v].name}</b></span></button><i></i><div class="choices">${options}</div><i></i><div class="tools">${favButton()}${tool('flip',night(pref())?'sun':'moon',night(pref())?'Switch to light mode':'Switch to dark mode','modeflip',20)}<button data-act="tune" class="tuneButton" aria-label="Personalise this design">${icon('tune',18)} <span>Personalise</span></button>${tool('collapse','expand','Hide design controls')}</div>`;
+ styleVariant();
 }
 function openDialog(kind,html){
  if(!modal.open)returnFocus=document.activeElement;
@@ -766,61 +1193,175 @@ function openDialog(kind,html){
  modal.scrollTop=0;
 }
 function gallery(){
- const short=variants.map((x,i)=>`<article class="option ${i===v?'selected':''}"><button data-choice="${i}"><span class="sample thumb${i}">${photo(i)}${i===v?`<span class="viewing">${icon('check',16)} Viewing</span>`:''}</span><strong>${n2(i)} &nbsp; ${x.name}</strong><span>${x.desc}</span></button>${favButton(i)}</article>`).join('');
+ const short=variants.map((x,i)=>`<article class="option ${i===v?'selected':''}"><button data-choice="${i}"><span class="sample thumb${i}" style="--mini:${artFilter(pref(i),i)};--mini-paper:${colours(pref(i))[0]}">${photo(i)}${i===v?`<span class="viewing">${icon('check',16)} Viewing</span>`:''}</span><strong>${n2(i)} &nbsp; ${x.name}</strong><span>${x.desc}</span></button>${favButton(i)}</article>`).join('');
  openDialog('gallery',`<h2 id="modalTitle">Six portfolio designs</h2><p>Open a design to explore it. Save your favourites with the heart.</p><div class="samplegrid">${short}</div><div class="gallery-actions"><button class="dark" data-act="choice">${icon('copy',17)} Share my choice</button><button class="pale" data-act="tune">${icon('tune',17)} Personalise ${variants[v].name}</button><button class="pale" data-act="export">${icon('download',17)} Download ${variants[v].name}</button></div><p class="dlstatus" role="status"></p>`);
 }
-const typeNames=['Original','Serif','Sans serif'];
-function tuning(){
- const x=variants[v],{tone,type}=pref();
- openDialog('tuning',`<small>Design ${n2(v)}</small><h2 id="modalTitle">Personalise ${x.name}</h2><div class="settings"><b>Accent colour</b><div class="row">${x.colour.map((c,i)=>`<button class="tone" data-tone="${i}" aria-pressed="${tone===i}"><span style="background:${c}"></span>${x.tones[i]}</button>`).join('')}</div><b>Heading style</b><div class="row">${typeNames.map((t,i)=>`<button class="typo" data-type="${i}" aria-pressed="${type===i}">${t}</button>`).join('')}</div><label class="motion"><input type="checkbox" id="still" ${preferences.still?'checked':''}> Reduce motion on all designs</label></div><div class="gallery-actions"><button class="dark" data-act="close">Done</button><button class="pale" data-act="reset">Reset design</button></div><button class="textbutton" data-act="choice">Share my choice</button>`);
+
+const pick=(key,value,label,body,cls='')=>`<button type="button" class="${cls}" aria-label="${label}" aria-pressed="${pref()[key]===value}" data-setting="${key}" data-val="${value}">${body}</button>`;
+const strip=(key,opts,names=[])=>`<div class="segments cols${opts.length}">${opts.map((label,i)=>pick(key,i,label,(names[i]?icon(names[i],17):'')+label)).join('')}</div>`;
+const tabs=['Colours','Fonts','Details'];
+function controls(){
+ if(tabIndex===0){
+  const swatches=palettes.map(([label],i)=>pick('palette',i,label,`<span class="swatches"></span><span>${label}</span><b class="chosen">${icon('check',13)}</b>`,'palette')).join('');
+  return `<div class="editline"><h3>Appearance</h3></div>${strip('mode',modes,['sun','moon','system'])}
+  <div class="editline"><h3>Colour palette</h3><span class="currentColour"></span></div><div class="swatchgrid">${swatches}</div>
+  <div class="customline"><label for="wheel"><span class="wheel-wrap"><input id="wheel" type="color" aria-label="Custom colour"></span>Custom colour</label><div class="hex"><span>#</span><input id="hexcode" type="text" aria-label="Six-digit hex colour" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="7"></div></div>
+  <p class="assist" id="contrastInfo"></p>`;
+ }
+ if(tabIndex===1){
+  return `<div class="typeproof"><div>Peace <em>Odufuwa</em></div><p>Medical Laboratory Science</p></div>
+  <div class="editline"><h3>Heading font</h3></div><div class="fontlist">${heads.map(([name,css],i)=>pick('heading',i,name,`<span style="font-family:${css};font-weight:${i===3?700:400}">Aa</span>${name}`)).join('')}</div>
+  <div class="editline"><h3>Body font</h3></div><div class="fontlist bodies">${bodies.map(([name,css],i)=>pick('body',i,name+' for body text',`<span style="font-family:${css}">${name}</span>`)).join('')}</div>
+  <div class="editline"><h3>Reading size</h3></div>${strip('size',sizes)}`;
+ }
+ return `<div class="editline"><h3>Button shape</h3></div><div class="corners">${shapes.map((name,i)=>pick('shape',i,name,`<span class="outline edge${i}"></span>${name}`)).join('')}</div>
+ <div class="editline"><h3>Section spacing</h3></div>${strip('gap',spacing)}
+ <div class="editline"><h3>Motion</h3></div>${strip('still',['Animated','Reduced'],['pulse','pause'])}
+ <p class="assist">Your device’s reduced motion setting always takes priority.</p>
+ <div class="editscope"><h3>Use this look throughout</h3><p>Match the colours, fonts and spacing on the other designs. Keep each layout and its artwork.</p><button data-act="all">${icon('layers',18)} Apply to all six</button></div>`;
+}
+function tuning(fresh=true){
+ if(fresh){tabIndex=0;revert=null}
+ openDialog('tuning',`<div class="studio"><div class="editorhead"><div><small>Design ${n2(v)} · ${variants[v].name}</small><h2 id="modalTitle">Personalise</h2></div><button data-act="shuffle" class="shuffle">${icon('dice',18)} Surprise me</button></div>
+ <div class="tabstrip" role="group" aria-label="Personalisation sections">${tabs.map((label,i)=>`<button data-tab="${i}" aria-pressed="${i===tabIndex}">${icon(['palette','type','tune'][i],17)}${label}</button>`).join('')}</div>
+ <div class="editbody" id="options">${controls()}</div>
+ <div class="editfoot"><div class="savebar"><span id="saved" role="status"></span><button data-act="undo">Undo</button><button data-act="reset">${icon('reset',15)} Reset</button></div>
+ <div class="endactions"><button data-act="choice">${icon('share',18)} Share look</button><button class="accept" data-act="close">${icon('check',18)} Done</button></div></div></div>`);
+ paintEditor();
+}
+function paintEditor(status){
+ const p=pref();
+ if(!modal.open||!modal.matches('.tuning'))return;
+ modal.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tab===tabIndex));
+ modal.querySelectorAll('[data-setting]').forEach(b=>{
+  const k=b.dataset.setting,i=+b.dataset.val;
+  b.setAttribute('aria-pressed',i===p[k]&&(k!=='palette'||!p.custom));
+  if(k==='palette'){
+   const [paper,mist,ink,accent]=colours({...p,custom:'',palette:i});
+   b.querySelector('.swatches').style.background=`linear-gradient(100deg,${paper} 0% 24%,${mist} 24% 48%,${accent} 48% 75%,${ink} 75% 100%)`;
+  }
+ });
+ if($('#wheel')){
+  const c=p.custom||colours(p)[3];
+  $('.currentColour').textContent=p.custom?'Custom':palettes[p.palette][0];
+  $('#wheel').value=c;
+  if(document.activeElement!==$('#hexcode'))$('#hexcode').value=c.slice(1).toUpperCase();
+  $('.customline').classList.toggle('picked',!!p.custom);
+  $('#contrastInfo').textContent=p.custom&&colours(p)[3].toLowerCase()!==p.custom.toLowerCase()?'Adjusted to '+colours(p)[3].toUpperCase()+' for readable text.':'Pick a colour or enter a six-digit hex code.';
+ }
+ $('#saved').textContent=status||(canSave?(preview?'Shared look':looksLikeOriginal(v,p)?'Original style':'Saved on this device'):'This session only');
+ modal.querySelector('[data-act=undo]').hidden=!revert;
+}
+function backup(){revert={preferences:JSON.parse(JSON.stringify(preferences)),preview}}
+function refreshStyle(message){
+ styleVariant();persist();
+ if(!fixedView&&location.hash.includes('?style=')){
+  const oldSection=location.hash.split('?')[0].split('/')[1];
+  try{history.replaceState(null,'',linkTo(sections[oldSection]?oldSection:'overview',true))}catch{}
+ }
+ paintEditor(canSave?message:'This session only');
+}
+function applyTheme(changes,keepUndo=false){
+ if(!keepUndo)backup();
+ preferences.theme[v]=clean(v,{...pref(),...changes});preview=null;
+ refreshStyle();
+}
+function useAll(){
+ backup();
+ const style=pref();preview=null;
+ variants.forEach((_,i)=>preferences.theme[i]={...style});
+ refreshStyle('Applied to all six');
+}
+function undo(){
+ if(!revert)return;
+ ({preferences,preview}=revert);revert=null;refreshStyle('Undone');
+}
+function shuffle(){
+ const p=pref(),one=arr=>arr[Math.floor(Math.random()*arr.length)];
+ const pair=one([[0,0],[1,1],[2,0],[3,1],[4,0],[5,2],[6,0],[7,1]].filter(([h])=>h!==p.heading));
+ applyTheme({palette:(p.palette+1+Math.floor(Math.random()*8))%9,custom:'',heading:pair[0],body:pair[1],shape:one([1,2,3])});
 }
 function choice(){
- const {tone,type}=pref(),x=variants[v];
+ const p=pref(),x=variants[v];
  const rest=preferences.favourites.filter(i=>i!==v).map(i=>`${n2(i)} ${variants[i].name}`);
- const message=`My choice is design ${n2(v)}, ${x.name}, with the ${x.tones[tone].toLowerCase()} accent and ${type===0?'original headings':typeNames[type].toLowerCase()+' headings'}.${preferences.still?' Please reduce the motion.':''}${rest.length?' I also liked '+new Intl.ListFormat('en-GB').format(rest)+'.':''}`;
- openDialog('choicebox',`<h2 id="modalTitle">Share my choice</h2><p>Copy this note into a message. You can edit it first.</p><textarea aria-label="My design choice" rows="5">${message}</textarea><div class="gallery-actions"><button class="dark" data-act="copy">${icon('copy',18)} Copy message</button><button class="pale" data-act="gallery">All designs</button></div><p id="result" role="status"></p>`);
+ const mode=p.mode===2?'automatic mode':modes[p.mode].toLowerCase()+' mode';
+ const message=`I like design ${n2(v)}, ${x.name}, in ${mode} with ${p.custom||palettes[p.palette][0]} colours. I chose ${heads[p.heading][0]} for headings and ${bodies[p.body][0]} for body text.${rest.length?' I also liked '+new Intl.ListFormat('en-GB').format(rest)+'.':''}\n\nHere’s my look ${publicLink()}`;
+ openDialog('choicebox',`<h2 id="modalTitle">Share my look</h2><p>Anyone with this link can see your version of ${x.name}. Your favourites stay on this device unless you include them in the message.</p><div class="looklink"><input readonly aria-label="Link to this look" value="${publicLink()}"><button class="dark" data-act="copy-link">${icon('link',17)} Copy link</button></div><label for="message">Message to send</label><textarea id="message" aria-label="My design choice" rows="6">${message}</textarea><div class="gallery-actions"><button class="dark" data-act="copy">${icon('copy',17)} Copy message</button><button class="pale" data-act="gallery">All designs</button></div><p id="result" role="status"></p>`);
 }
-async function copyNote(){
- const area=modal.querySelector('textarea');let copied=false;
+async function copyNote(justLink=false){
+ const area=modal.querySelector(justLink?'.looklink input':'textarea');let copied=false;
  try{await navigator.clipboard.writeText(area.value);copied=true}catch{area.focus();area.select();try{copied=document.execCommand('copy')}catch{}}
- if($('#result'))$('#result').textContent=copied?'Copied. Paste it into your message.':'Select the note and use Copy on your device.';
+ if($('#result'))$('#result').textContent=copied?(justLink?'Link copied.':'Message copied.'):'Select the text and use Copy on your device.';
 }
+const editorIcons={
+ moon:'<path d="M20.7 14.2A9 9 0 0 1 9.8 3.3 9 9 0 1 0 20.7 14.2Z"/>',
+ system:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-10 12 12)"/><path d="M7.5 9h.1m4.4 3h.1m4.4 3h.1M15 7.5h.1m-6.1 9h.1" stroke-width="2.8"/>',
+ type:'<path d="M3 7V4h13v3M9.5 4v16M6 20h7m0-8V10h9v2m-4.5-2v10M15 20h5"/>',
+ palette:'<path d="M12 2a10 10 0 0 0 0 20 2.3 2.3 0 0 0 1.8-3.8c-1.6-2-.2-4 1.7-4H18a4 4 0 0 0 4-4C22 5.5 17 2 12 2Z"/><path d="M7 10h.1M11 6.5h.1M16 8h.1M6.5 15h.1" stroke-width="2.8"/>',
+ pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+ reset:'<path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.5.4l3-3a5 5 0 0 0-7-7l-1.6 1.5M14 11a5 5 0 0 0-7.5-.4l-3 3a5 5 0 0 0 7 7l1.6-1.5"/>',
+ share:'<circle cx="17.5" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="17.5" cy="19" r="3"/><path d="m7.6 10.6 7.3-4.2m-7.3 7 7.3 4.2"/>'
+};
+Object.assign(icons,editorIcons);
+modal.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='wheel'){applyTheme({custom:t.value},t.dataset.started==='yes');t.dataset.started='yes'}
+ if(t.id==='hexcode'){
+  const c='#'+t.value.trim().replace(/^#/,'');
+  t.setAttribute('aria-invalid',!hexOK(c));
+  if(hexOK(c))applyTheme({custom:c.toLowerCase()});
+  else $('#contrastInfo').textContent='Enter six characters using 0–9 and A–F.';
+ }
+});
+modal.addEventListener('change',e=>{
+ if(e.target.id==='wheel')delete e.target.dataset.started;
+});
+modal.addEventListener('focusout',e=>{
+ if(e.target.id==='hexcode'){
+  e.target.removeAttribute('aria-invalid');
+  e.target.value=(pref().custom||colours(pref())[3]).slice(1).toUpperCase();paintEditor();
+ }
+});
+
+
 function study(i){
  const item=studies[i];
  openDialog('study',`<div class="cover">${photo(item.img)}</div><div class="read"><small>${item.field}</small><h2 id="modalTitle">${item.name}</h2><h3>${item.headline}</h3><p>${item.body}</p><div class="fact"><small>${item.label}</small>${item.value}</div><button class="textbutton" data-study="${1-i}">${icon('book',18)} ${studies[1-i].name}</button></div>`);
 }
-function applyTheme(change){
- preferences.theme[v]={...pref(),...change};persist();styleVariant();
- modal.querySelectorAll('[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tone===pref().tone)));
- modal.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.type===pref().type)));
-}
+
 function menu(state){
  $('header').classList.toggle('open',state);
  const el=$('#burger');el.setAttribute('aria-expanded',state);el.setAttribute('aria-label',state?'Close menu':'Open menu');el.innerHTML=icon(state?'cross':'menu',24);
 }
 function choose(i,remember=true){
  if(modal.open)modal.close();
+ if(remember&&i!==v)preview=null;
  v=fixedView?.index??i;compact=false;draw();
  if(remember)setHash('overview');
  window.scrollTo({top:0,behavior:'instant'});
 }
 function setHash(id){
- const dest='#'+slug()+(id==='overview'?'':'/'+id);
+ const dest=linkTo(id);
  if(location.hash!==dest){try{history.pushState(null,'',dest)}catch{location.hash=dest}}
 }
 function go(id,animate=true){
- if(!sections[id])return;
+ if(!Object.hasOwn(sections,id))return;
  menu(false);
  const el=document.getElementById(id);
- el.scrollIntoView({behavior:animate&&!preferences.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+ el.scrollIntoView({behavior:animate&&!pref().still&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
  markNav(id);
 }
 function route(){
- const [token,sec]=location.hash.slice(1).toLowerCase().split('/');
+ const [routePath,params]=location.hash.slice(1).split('?');
+ const [token,sec]=routePath.toLowerCase().split('/');
  const i=variants.findIndex(x=>x.name.toLowerCase()===token);
+ const look=!fixedView&&i>=0&&decodeLook(i,new URLSearchParams(params).get('style'));
+ preview=look?{index:i,style:look}:null;
  choose(Math.max(0,i),false);
  const to=i===-1?token:sec;
- if(sections[to] && to!=='overview') requestAnimationFrame(()=>go(to,false));
+ if(Object.hasOwn(sections,to)&&to!=='overview')requestAnimationFrame(()=>go(to,false));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');
@@ -832,17 +1373,23 @@ document.addEventListener('click',e=>{
  const d=b.dataset,a=d.act,keys=e.detail===0;
  if(b.classList.contains('skip')){e.preventDefault();const first=$('#work section');setHash(first.id);go(first.id);$('#work').focus({preventScroll:true});return}
  if(d.section){e.preventDefault();setHash(d.section);go(d.section);return}
- if(d.choice!==undefined){choose(+d.choice);if(keys)dock.querySelector('[aria-pressed=true]').focus({preventScroll:true});return}
+ if(d.choice!==undefined){choose(+d.choice);if(keys)dock.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});return}
  if(d.study!==undefined){study(+d.study);return}
  if(d.topic!==undefined){openDialog('topic',`<div class="read">${showSkill(+d.topic).replace('<h3>','<h3 id="modalTitle">')}</div>`);return}
  if(d.skill!==undefined){
   document.querySelectorAll('[data-skill]').forEach(el=>el.setAttribute('aria-pressed',el===b));
   $('.subject').innerHTML=showSkill(+d.skill);
-  if(matchMedia('(max-width:720px)').matches&&$('.subject').getBoundingClientRect().bottom>innerHeight-98)$('.subject').scrollIntoView({block:'center',behavior:preferences.still?'instant':'smooth'});
+  if(matchMedia('(max-width:720px)').matches&&$('.subject').getBoundingClientRect().bottom>innerHeight-98)$('.subject').scrollIntoView({block:'center',behavior:pref().still?'instant':'smooth'});
   return;
  }
- if(d.tone!==undefined){applyTheme({tone:+d.tone});return}
- if(d.type!==undefined){applyTheme({type:+d.type});return}
+ if(d.tab!==undefined){
+  tabIndex=+d.tab;
+  $('#options').innerHTML=controls();$('#options').scrollTop=0;
+  paintEditor();return;
+ }
+ if(d.setting){
+  applyTheme({[d.setting]:+d.val,...(d.setting==='palette'?{custom:''}:{})});return;
+ }
  if(!a)return;
  if(a.startsWith('favourite')){
   const i=Number(a.slice(-1));
@@ -858,14 +1405,19 @@ document.addEventListener('click',e=>{
   case 'collapse':compact=!compact;renderDock();if(keys)dock.querySelector('button').focus();break;
   case 'close':modal.close();break;
   case 'tune':tuning();break;
-  case 'reset':applyTheme({tone:0,type:0});break;
+  case 'flip':applyTheme({mode:night(pref())?0:1});break;
+  case 'reset':applyTheme(initial(v));break;
+  case 'shuffle':shuffle();break;
+  case 'undo':undo();break;
+  case 'all':useAll();break;
+  case 'copy-link':copyNote(true);break;
   case 'choice':choice();break;
   case 'copy':copyNote();break;
   case 'export':downloadDesign(b);break;
   case 'menu':menu(!$('header.open'));break;
  }
 });
-modal.addEventListener('change',e=>{if(e.target.id==='still'){preferences.still=e.target.checked;persist();styleVariant()}});
+
 modal.addEventListener('close',()=>{document.body.classList.remove('locked');if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true})});
 document.addEventListener('keydown',e=>{
  if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -906,7 +1458,7 @@ site.addEventListener('touchend',e=>{
 
 async function downloadDesign(button){
  const status=modal.querySelector('.dlstatus');
- const data={index:v,pref:pref(),still:preferences.still};
+ const data={index:v,pref:pref()};
  const file='Peace-Odufuwa-'+variants[v].name+'.html';
  button.disabled=true;
  try{
@@ -923,7 +1475,7 @@ async function downloadDesign(button){
    source.querySelector('body').removeAttribute('class');
    html='<!doctype html>\n'+source.outerHTML;
   } else {
-   const res=await fetch('Peace-Odufuwa-Portfolios.html');
+   const res=await fetch('Peace-Odufuwa-Portfolios.html?v=2',{cache:'no-cache'});
    if(!res.ok)throw new Error('Could not load portfolio');
    html=await res.text();
   }
