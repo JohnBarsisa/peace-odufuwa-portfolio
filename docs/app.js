@@ -67,7 +67,7 @@ function tool(act,key,label,cls='',s=21){return `<button class="tool ${cls}" ari
 const n2=n=>String(n+1).padStart(2,'0');
 const slug=()=>variants[v].name.toLowerCase();
 
-const home='https://johnbarsisa.github.io/peace-odufuwa-portfolio/';
+const home='https://johnbarsisa.github.io/peace-odufuwa-portfolio/?v=3';
 const deviceDark=matchMedia('(prefers-color-scheme:dark)');
 // Surfaces, text and primary colours are paired for light and dark presentation.
 const palettes=[
@@ -578,7 +578,7 @@ async function downloadDesign(button){
    source.querySelector('body').removeAttribute('class');
    html='<!doctype html>\n'+source.outerHTML;
   } else {
-   const res=await fetch('Peace-Odufuwa-Portfolios.html?v=2',{cache:'no-cache'});
+   const res=await fetch('Peace-Odufuwa-Portfolios.html?v=3',{cache:'no-cache'});
    if(!res.ok)throw new Error('Could not load portfolio');
    html=await res.text();
   }

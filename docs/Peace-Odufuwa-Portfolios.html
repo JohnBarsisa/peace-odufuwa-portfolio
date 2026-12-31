@@ -617,7 +617,7 @@ details,.entries article,.profile-list article{padding-block:calc(1.7rem * var(-
 #site .btn.ghost:hover{background:var(--mist)}
 #site .btn:not(.ghost):not(.notelink):hover{filter:brightness(1.075)}
 #site .btn:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline-color:var(--accent)}
-[data-variant=iris] #site .hero,[data-variant=iris] #site .stage{background:var(--paper)}
+[data-variant=iris] #site .hero,[data-variant=iris] #site .stage{background:var(--paper);isolation:isolate}
 [data-variant=iris] #site .scene:after{
  background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--paper) 82%,transparent) 29%,color-mix(in srgb,var(--paper) 48%,transparent) 43%,transparent 65%),
  linear-gradient(var(--wash),transparent 21%);
@@ -964,7 +964,7 @@ function tool(act,key,label,cls='',s=21){return `<button class="tool ${cls}" ari
 const n2=n=>String(n+1).padStart(2,'0');
 const slug=()=>variants[v].name.toLowerCase();
 
-const home='https://johnbarsisa.github.io/peace-odufuwa-portfolio/';
+const home='https://johnbarsisa.github.io/peace-odufuwa-portfolio/?v=3';
 const deviceDark=matchMedia('(prefers-color-scheme:dark)');
 // Surfaces, text and primary colours are paired for light and dark presentation.
 const palettes=[
@@ -1475,7 +1475,7 @@ async function downloadDesign(button){
    source.querySelector('body').removeAttribute('class');
    html='<!doctype html>\n'+source.outerHTML;
   } else {
-   const res=await fetch('Peace-Odufuwa-Portfolios.html?v=2',{cache:'no-cache'});
+   const res=await fetch('Peace-Odufuwa-Portfolios.html?v=3',{cache:'no-cache'});
    if(!res.ok)throw new Error('Could not load portfolio');
    html=await res.text();
   }
